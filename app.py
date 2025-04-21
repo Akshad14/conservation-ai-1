@@ -1,0 +1,150 @@
+import os
+import logging
+from flask import Flask, render_template, request, jsonify, flash, redirect, url_for
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import DeclarativeBase
+from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.utils import secure_filename
+import audio_detector
+import image_detector
+import utils
+
+# Configure logging
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
+
+class Base(DeclarativeBase):
+    pass
+
+db = SQLAlchemy(model_class=Base)
+# create the app
+app = Flask(__name__)
+app.secret_key = os.environ.get("SESSION_SECRET", "default-secret-key-for-development")
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # needed for url_for to generate with https
+
+# Configure the database, relative to the app instance folder
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///conservation.db")
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_recycle": 300,
+    "pool_pre_ping": True,
+}
+
+# Configure upload settings
+UPLOAD_FOLDER = 'uploads'
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max upload size
+ALLOWED_AUDIO_EXTENSIONS = {'wav', 'mp3', 'ogg'}
+ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png'}
+
+# Initialize the app with the extension
+db.init_app(app)
+
+with app.app_context():
+    # Make sure to import the models here or their tables won't be created
+    import models  # noqa: F401
+    db.create_all()
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+def allowed_audio_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_AUDIO_EXTENSIONS
+
+def allowed_image_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_IMAGE_EXTENSIONS
+
+@app.route('/upload_audio', methods=['POST'])
+def upload_audio():
+    if 'audio_file' not in request.files:
+        flash('No file part', 'error')
+        return redirect(request.url)
+    
+    file = request.files['audio_file']
+    
+    if file.filename == '':
+        flash('No selected file', 'error')
+        return redirect(request.url)
+    
+    if file and allowed_audio_file(file.filename):
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(filepath)
+        
+        try:
+            # Process the audio file
+            species_info = audio_detector.analyze_audio(filepath)
+            
+            # Get more information about the detected species
+            species_details = utils.get_species_info(species_info['species'])
+            
+            return render_template(
+                'audio_analysis.html',
+                analysis_result=species_info,
+                species_details=species_details,
+                filename=filename
+            )
+        except Exception as e:
+            logger.error(f"Error analyzing audio: {str(e)}")
+            flash(f"Error analyzing audio: {str(e)}", 'error')
+            return redirect(url_for('index'))
+    
+    flash('Invalid file type. Please upload a WAV, MP3, or OGG file.', 'error')
+    return redirect(url_for('index'))
+
+@app.route('/upload_image', methods=['POST'])
+def upload_image():
+    if 'image_file' not in request.files:
+        flash('No file part', 'error')
+        return redirect(request.url)
+    
+    file = request.files['image_file']
+    
+    if file.filename == '':
+        flash('No selected file', 'error')
+        return redirect(request.url)
+    
+    if file and allowed_image_file(file.filename):
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        file.save(filepath)
+        
+        try:
+            # Process the image file
+            species_info = image_detector.analyze_image(filepath)
+            
+            # Get more information about the detected species
+            species_details = utils.get_species_info(species_info['species'])
+            
+            return render_template(
+                'image_analysis.html',
+                analysis_result=species_info,
+                species_details=species_details,
+                filename=filename
+            )
+        except Exception as e:
+            logger.error(f"Error analyzing image: {str(e)}")
+            flash(f"Error analyzing image: {str(e)}", 'error')
+            return redirect(url_for('index'))
+    
+    flash('Invalid file type. Please upload a JPG, JPEG, or PNG file.', 'error')
+    return redirect(url_for('index'))
+
+@app.route('/species/<species_name>')
+def species_info(species_name):
+    species_details = utils.get_species_info(species_name)
+    if species_details:
+        return render_template('species_info.html', species=species_details)
+    else:
+        flash('Species information not found', 'error')
+        return redirect(url_for('index'))
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_server_error(e):
+    return render_template('500.html'), 500

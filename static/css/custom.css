@@ -1,0 +1,173 @@
+/* Custom styles for Wildlife Conservation Tool */
+
+/* Override Bootstrap dark theme colors as needed */
+:root {
+    --primary-color: #4CAF50;
+    --secondary-color: #FF9800;
+    --dark-green: #2E7D32;
+    --light-green: #8BC34A;
+}
+
+/* Main content padding */
+main {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Card hover effects */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Hero section styling */
+.display-4 {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Audio visualizer container */
+.audio-visualizer {
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: rgba(18, 18, 18, 0.8);
+    margin-bottom: 1rem;
+}
+
+/* Custom badges for conservation status */
+.badge.conservation-status {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Upload section styling */
+#upload-section .card {
+    border: none;
+    border-radius: 10px;
+}
+
+#upload-section .card-header {
+    border-radius: 10px 10px 0 0;
+}
+
+/* File upload input styling */
+.form-control[type="file"] {
+    padding: 0.5rem;
+    border-radius: 5px;
+}
+
+/* Chart containers */
+.chart-container {
+    height: 300px;
+    margin-bottom: 2rem;
+}
+
+/* Species info sections */
+.species-detail {
+    margin-bottom: 1.5rem;
+}
+
+.species-detail h3 {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Footer styling */
+footer {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Probability distribution chart styling */
+#probabilityChart {
+    margin-bottom: 1rem;
+}
+
+/* Conservation status chart */
+.conservation-status-chart {
+    position: relative;
+    height: 150px;
+    margin-bottom: 1.5rem;
+}
+
+/* Image analysis styling */
+.img-analysis-container {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+/* Custom spinner for loading states */
+.spinner-conservation {
+    width: 3rem;
+    height: 3rem;
+    color: var(--primary-color);
+}
+
+/* Make alerts more visible in dark theme */
+.alert {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.alert-warning {
+    border-left: 4px solid #FFC107;
+}
+
+.alert-danger {
+    border-left: 4px solid #DC3545;
+}
+
+.alert-info {
+    border-left: 4px solid #0DCAF0;
+}
+
+.alert-success {
+    border-left: 4px solid #198754;
+}
+
+/* Buttons with icons alignment */
+.btn i {
+    margin-right: 0.5rem;
+    vertical-align: middle;
+}
+
+/* Make breadcrumbs more visible */
+.breadcrumb {
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+}
+
+/* Improve code readability in dark theme */
+code {
+    color: #FF9800;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.2rem;
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3e3e3e;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

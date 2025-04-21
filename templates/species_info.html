@@ -1,0 +1,257 @@
+{% extends 'layout.html' %}
+
+{% block title %}{{ species.name }} - Species Information{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ species.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-paw me-2"></i>
+                        {{ species.name }}
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="text-center mb-4">
+                            <!-- Using Font Awesome for a visual representation since we can't use images -->
+                            <div class="p-5 bg-dark rounded-circle d-inline-block" style="width: 200px; height: 200px;">
+                                <i class="fas fa-paw text-success" style="font-size: 100px; line-height: 150px;"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4 text-center">
+                            <h2 class="h4">{{ species.name }}</h2>
+                            <p class="text-muted mb-2"><em>{{ species.scientific_name }}</em></p>
+                            <span class="badge bg-{{ 'danger' if species.conservation_status == 'Critically Endangered' or species.conservation_status == 'Endangered' else 'warning' }}">
+                                {{ species.conservation_status }}
+                            </span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h3 class="h5">Description</h3>
+                            <p>{{ species.description }}</p>
+                        </div>
+                        
+                        {% if species.population %}
+                        <div class="mb-4">
+                            <h3 class="h5">Population</h3>
+                            <p>{{ species.population }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <h3 class="h5">Habitat</h3>
+                            <p>{{ species.habitat }}</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h3 class="h5">Threats</h3>
+                            <ul>
+                                {% for threat in species.threats %}
+                                <li>{{ threat }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        
+                        {% if species.fun_facts %}
+                        <div class="mb-4">
+                            <h3 class="h5">Fun Facts</h3>
+                            <ul>
+                                {% for fact in species.fun_facts %}
+                                <li>{{ fact }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Conservation Status
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="conservation-status-chart">
+                            <canvas id="statusChart" width="100" height="100"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-{{ 'danger' if species.conservation_status == 'Critically Endangered' or species.conservation_status == 'Endangered' else 'warning' }}">
+                        <strong>{{ species.conservation_status }}</strong>
+                        <p class="mb-0 small">
+                            {% if species.conservation_status == 'Critically Endangered' %}
+                                Facing an extremely high risk of extinction in the wild.
+                            {% elif species.conservation_status == 'Endangered' %}
+                                Facing a very high risk of extinction in the wild.
+                            {% elif species.conservation_status == 'Vulnerable' %}
+                                Facing a high risk of extinction in the wild.
+                            {% elif species.conservation_status == 'Near Threatened' %}
+                                Close to qualifying for or is likely to qualify for a threatened category in the near future.
+                            {% elif species.conservation_status == 'Least Concern' %}
+                                Widespread and abundant.
+                            {% else %}
+                                Conservation status indicates the risk of extinction.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-hands-helping me-2"></i>
+                        Conservation Efforts
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p>Conservation organizations working to protect this species:</p>
+                    <ul>
+                        <li><a href="https://www.worldwildlife.org/" target="_blank" class="text-decoration-none">World Wildlife Fund (WWF)</a></li>
+                        <li><a href="https://www.iucn.org/" target="_blank" class="text-decoration-none">International Union for Conservation of Nature (IUCN)</a></li>
+                        <li><a href="https://www.fauna-flora.org/" target="_blank" class="text-decoration-none">Fauna & Flora International</a></li>
+                        <li><a href="https://www.conservation.org/" target="_blank" class="text-decoration-none">Conservation International</a></li>
+                    </ul>
+                    
+                    <div class="d-grid gap-2 mt-3">
+                        <a href="https://www.worldwildlife.org/donate" target="_blank" class="btn btn-success">
+                            <i class="fas fa-donate me-2"></i>
+                            Support Conservation
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Files for Analysis
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('index') }}#upload-section" class="btn btn-primary">
+                            <i class="fas fa-file-audio me-2"></i>
+                            Upload Audio
+                        </a>
+                        <a href="{{ url_for('index') }}#upload-section" class="btn btn-warning">
+                            <i class="fas fa-file-image me-2"></i>
+                            Upload Image
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Conservation status chart
+    const ctx = document.getElementById('statusChart').getContext('2d');
+    
+    // Function to determine the score based on conservation status
+    function getStatusScore(status) {
+        switch(status) {
+            case 'Extinct':
+                return 7;
+            case 'Extinct in the Wild':
+                return 6;
+            case 'Critically Endangered':
+                return 5;
+            case 'Endangered':
+                return 4;
+            case 'Vulnerable':
+                return 3;
+            case 'Near Threatened':
+                return 2;
+            case 'Least Concern':
+                return 1;
+            default:
+                return 0;
+        }
+    }
+    
+    // Get the status and score
+    const status = "{{ species.conservation_status }}";
+    const score = getStatusScore(status);
+    
+    // Create data for all statuses
+    const statusLabels = [
+        'Least Concern',
+        'Near Threatened',
+        'Vulnerable',
+        'Endangered',
+        'Critically Endangered',
+        'Extinct in the Wild',
+        'Extinct'
+    ];
+    
+    const statusColors = [
+        'rgba(40, 167, 69, 0.7)',  // Green - Least Concern
+        'rgba(23, 162, 184, 0.7)', // Info - Near Threatened
+        'rgba(255, 193, 7, 0.7)',  // Warning - Vulnerable
+        'rgba(255, 153, 0, 0.7)',  // Orange - Endangered
+        'rgba(220, 53, 69, 0.7)',  // Danger - Critically Endangered
+        'rgba(108, 117, 125, 0.7)', // Secondary - Extinct in the Wild
+        'rgba(52, 58, 64, 0.7)'     // Dark - Extinct
+    ];
+    
+    const statusData = statusLabels.map((label, index) => {
+        return label === status ? 1 : 0;
+    });
+    
+    // Create the chart
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: statusLabels,
+            datasets: [{
+                data: statusData,
+                backgroundColor: statusColors,
+                borderColor: statusColors.map(color => color.replace('0.7', '1')),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label;
+                        }
+                    }
+                }
+            },
+            rotation: -90,
+            circumference: 180,
+            cutout: '70%'
+        }
+    });
+});
+</script>
+{% endblock %}

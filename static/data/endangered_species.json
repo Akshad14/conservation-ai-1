@@ -1,0 +1,360 @@
+{
+  "Amur Leopard": {
+    "name": "Amur Leopard",
+    "scientific_name": "Panthera pardus orientalis",
+    "conservation_status": "Critically Endangered",
+    "population": "Less than 100 individuals",
+    "habitat": "Temperate forests of Far Eastern Russia and northern China",
+    "threats": [
+      "Poaching",
+      "Habitat loss due to logging and development",
+      "Climate change",
+      "Inbreeding due to small population size"
+    ],
+    "description": "The Amur leopard is one of the rarest big cats in the world. Known for its beautiful spotted coat and long limbs, this solitary predator has adapted to life in cold, mountainous terrain. With fewer than 100 individuals remaining in the wild, intensive conservation efforts are underway to save this subspecies from extinction.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Amur_Leopard_/hero_small/45qmc6n22_amur_leopard_1600x600px.jpg",
+    "fun_facts": [
+      "Amur leopards can leap more than 19 feet horizontally and up to 10 feet vertically",
+      "They are excellent climbers and often drag their prey up trees to protect it from scavengers",
+      "Unlike most other cat species, Amur leopards can survive in snow-covered regions"
+    ]
+  },
+  "Vaquita": {
+    "name": "Vaquita",
+    "scientific_name": "Phocoena sinus",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 10 individuals",
+    "habitat": "Northern Gulf of California, Mexico",
+    "threats": [
+      "Entanglement in illegal fishing gear",
+      "Habitat degradation",
+      "Small population size leading to inbreeding"
+    ],
+    "description": "The vaquita is the world's smallest cetacean and the most endangered marine mammal. These small porpoises are recognizable by the dark rings around their eyes and lips, and their rounded dorsal fins. Despite conservation efforts, illegal fishing for the totoaba fish has driven vaquitas to the brink of extinction.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Vaquita_1/hero_small/7rwvkdn37n_vaquita_1600x600px.jpg",
+    "fun_facts": [
+      "Vaquitas were only discovered by science in 1958",
+      "They are the smallest porpoise species, growing to about 5 feet in length",
+      "They are sometimes called the 'panda of the sea' due to the dark markings around their eyes"
+    ]
+  },
+  "Mountain Gorilla": {
+    "name": "Mountain Gorilla",
+    "scientific_name": "Gorilla beringei beringei",
+    "conservation_status": "Endangered",
+    "population": "Around 1,060 individuals",
+    "habitat": "Montane forests of East Africa (Rwanda, Uganda, and Democratic Republic of Congo)",
+    "threats": [
+      "Habitat loss",
+      "Poaching",
+      "Disease",
+      "Human conflict"
+    ],
+    "description": "Mountain gorillas are one of the most recognizable primate species, with their distinctive appearance and close genetic relationship to humans. They live in social groups led by a dominant silverback male. Conservation efforts have helped their population grow from a critically low number, though they remain endangered with just over 1,000 individuals in the wild.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Mountain_Gorilla_Silverback_WW22557/hero_small/2wgw5kcr76_Mountain_Gorilla_Silverback_WW22557.jpg",
+    "fun_facts": [
+      "Mountain gorillas share about 98% of their DNA with humans",
+      "Silverback males can weigh up to 500 pounds and have distinctive silver-colored hair on their backs",
+      "Gorillas can live up to 40 years in the wild"
+    ]
+  },
+  "Tiger": {
+    "name": "Tiger",
+    "scientific_name": "Panthera tigris",
+    "conservation_status": "Endangered",
+    "population": "Fewer than 4,000 individuals",
+    "habitat": "Various habitats across Asia, from tropical forests to taiga",
+    "threats": [
+      "Poaching for illegal wildlife trade",
+      "Habitat loss and fragmentation",
+      "Human-wildlife conflict",
+      "Climate change"
+    ],
+    "description": "Tigers are the largest cat species and one of the most iconic predators on Earth. Known for their distinctive orange coat with black stripes, each tiger has a unique stripe pattern – like a fingerprint. Once widespread across Asia, tigers have lost over 93% of their historic range and remain endangered despite conservation efforts.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Tiger_resting_Bandhavgarh_National_Park_India/hero_small/6aofsvaglm_Medium_WW226365.jpg",
+    "fun_facts": [
+      "Tigers are excellent swimmers and can swim up to 6 kilometers",
+      "A tiger's roar can be heard as far as 3 kilometers away",
+      "Unlike most cats, tigers enjoy water and often cool off in lakes and streams"
+    ]
+  },
+  "Asian Elephant": {
+    "name": "Asian Elephant",
+    "scientific_name": "Elephas maximus",
+    "conservation_status": "Endangered",
+    "population": "Fewer than 50,000",
+    "habitat": "Forests and grasslands of South and Southeast Asia",
+    "threats": [
+      "Habitat loss and fragmentation",
+      "Poaching for ivory, skin, and other body parts",
+      "Human-elephant conflict",
+      "Capture for domestication"
+    ],
+    "description": "Asian elephants are slightly smaller than their African cousins and have smaller ears. They play a crucial role in their ecosystems as seed dispersers and habitat engineers. These highly intelligent animals have complex social structures and form deep family bonds. Sadly, they face numerous threats including habitat loss and poaching.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Asian_Elephant_in_Thailand/hero_small/3fqvc92x52_Asian_Elephant_8.1.2012_Hero_and_Circle_image_HI_105753.jpg",
+    "fun_facts": [
+      "Asian elephants have smaller ears than African elephants, shaped like India or the Indian subcontinent",
+      "Only male Asian elephants typically develop tusks",
+      "Elephants can recognize themselves in mirrors, showing self-awareness"
+    ]
+  },
+  "Orangutan": {
+    "name": "Orangutan",
+    "scientific_name": "Pongo species",
+    "conservation_status": "Critically Endangered",
+    "population": "Around 104,700 (Bornean), 7,500 (Sumatran), 800 (Tapanuli)",
+    "habitat": "Tropical rainforests of Borneo and Sumatra",
+    "threats": [
+      "Deforestation for palm oil plantations and logging",
+      "Illegal wildlife trade",
+      "Forest fires",
+      "Road development"
+    ],
+    "description": "Orangutans are great apes known for their distinctive red-orange hair and remarkable intelligence. They are the most arboreal of the great apes, spending most of their time in trees. Orangutans have one of the longest childhoods of any animal, with offspring staying with their mothers for up to 8-9 years to learn survival skills.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Bornean_Orangutan_8.1.2012_hero_and_circle_XL_257636/hero_small/6q620w8rg4_Bornean_Orangutan_8.1.2012_hero_and_circle_XL_257636.jpg",
+    "fun_facts": [
+      "The name 'orangutan' comes from Malay and Indonesian words meaning 'person of the forest'",
+      "Orangutans build a new nest each night, often with pillows and blankets made from leaves",
+      "They are the only great apes found in Asia"
+    ]
+  },
+  "Sumatran Rhino": {
+    "name": "Sumatran Rhino",
+    "scientific_name": "Dicerorhinus sumatrensis",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 80 individuals",
+    "habitat": "Tropical and subtropical forests in Indonesia",
+    "threats": [
+      "Poaching for horns used in traditional medicine",
+      "Habitat loss due to palm oil plantations",
+      "Small population size and isolation",
+      "Low reproduction rate"
+    ],
+    "description": "The Sumatran rhino is the smallest and most ancient rhino species, recognized by its hairy appearance and two horns. These solitary creatures are excellent climbers, navigating steep mountainous terrain with ease. With fewer than 80 individuals remaining, they are one of the most endangered large mammals on Earth.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Sumatran_Rhino_New_Hero_Image/hero_small/1b2l06xl5q_Sumatran_Rhino_Hero.jpg",
+    "fun_facts": [
+      "Sumatran rhinos are the only Asian rhino with two horns",
+      "They are the most vocal rhino species, using songs to communicate",
+      "They're the closest living relatives to the extinct woolly rhinos"
+    ]
+  },
+  "Giant Panda": {
+    "name": "Giant Panda",
+    "scientific_name": "Ailuropoda melanoleuca",
+    "conservation_status": "Vulnerable",
+    "population": "Around 1,800 individuals",
+    "habitat": "Bamboo forests in mountains of central China",
+    "threats": [
+      "Habitat fragmentation and loss",
+      "Climate change affecting bamboo distribution",
+      "Low reproductive rate",
+      "Disease"
+    ],
+    "description": "Giant pandas are one of the world's most adored and recognized animals with their distinctive black and white coloration. Despite being classified as carnivores, pandas have a specialized diet consisting almost entirely of bamboo. Thanks to intensive conservation efforts, their status has improved from 'Endangered' to 'Vulnerable,' though they still face significant challenges.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Panda_in_Tree/hero_small/99i33zyc0l_Large_WW170579.jpg",
+    "fun_facts": [
+      "A giant panda's diet is 99% bamboo, eating 26-84 pounds per day",
+      "Pandas have a pseudo-thumb (an enlarged wrist bone) that helps them grip bamboo",
+      "Newborn pandas are 1/900th the size of their mother, about the size of a stick of butter"
+    ]
+  },
+  "Blue Whale": {
+    "name": "Blue Whale",
+    "scientific_name": "Balaenoptera musculus",
+    "conservation_status": "Endangered",
+    "population": "10,000-25,000 individuals",
+    "habitat": "All major oceans, preferring deep waters",
+    "threats": [
+      "Ship strikes",
+      "Entanglement in fishing gear",
+      "Ocean noise pollution",
+      "Climate change affecting food supply"
+    ],
+    "description": "The blue whale is the largest animal to have ever existed on Earth, weighing up to 200 tons and reaching lengths of up to 100 feet. These magnificent marine mammals feed almost exclusively on krill, filtering vast amounts of water through their baleen plates. Though hunting is now banned, blue whale populations remain well below their historic levels.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Blue_Whale/hero_small/3fimjhqw0p_blue_whale_header.jpg",
+    "fun_facts": [
+      "A blue whale's heart is the size of a small car, and a child could swim through its major blood vessels",
+      "Their calls are among the loudest animal sounds on Earth and can be heard hundreds of miles away",
+      "A blue whale can consume up to 8,000 pounds of krill per day during feeding season"
+    ]
+  },
+  "Northern Right Whale": {
+    "name": "Northern Right Whale",
+    "scientific_name": "Eubalaena glacialis",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 400 individuals",
+    "habitat": "North Atlantic Ocean, from Canada to Florida",
+    "threats": [
+      "Ship strikes",
+      "Entanglement in fishing gear",
+      "Ocean noise",
+      "Climate change"
+    ],
+    "description": "North Atlantic right whales are large baleen whales distinguished by their broad backs without a dorsal fin and V-shaped blow. They were named by whalers as the 'right' whale to hunt due to their slow movement and tendency to float when killed. After centuries of whaling, they remain one of the world's most endangered whale species despite international protection since 1935.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Right_Whale/hero_small/5czkfvw8qr_right_whale_hero.jpg",
+    "fun_facts": [
+      "Right whales can be identified by unique patterns of callosities (rough patches of skin) on their heads",
+      "They can live up to 70 years",
+      "Females don't reproduce until they're at least 10 years old and only have one calf every 3-5 years"
+    ]
+  },
+  "Black Rhino": {
+    "name": "Black Rhino",
+    "scientific_name": "Diceros bicornis",
+    "conservation_status": "Critically Endangered",
+    "population": "About 5,600 individuals",
+    "habitat": "Semi-desert savanna and woodlands in Africa",
+    "threats": [
+      "Poaching for horns used in traditional medicine",
+      "Habitat loss due to agriculture and settlement",
+      "Political instability in range countries"
+    ],
+    "description": "The black rhino is a browser with a pointed upper lip that helps it feed on leaves from bushes and trees. Despite their name, they are actually gray in color. Black rhinos were pushed to the brink of extinction by poaching in the 20th century, with populations declining by 98%. Conservation efforts have helped numbers increase, though they remain critically endangered.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Black_Rhino_WW1106963/hero_small/51z0xv38pl_Black_Rhino_WW1106963.jpg",
+    "fun_facts": [
+      "Black rhinos can rotate their ears to detect sounds from different directions",
+      "They have poor eyesight but excellent hearing and smell",
+      "They can reach speeds of up to 35 mph despite their bulky size"
+    ]
+  },
+  "Bornean Orangutan": {
+    "name": "Bornean Orangutan",
+    "scientific_name": "Pongo pygmaeus",
+    "conservation_status": "Critically Endangered",
+    "population": "About 104,700 individuals",
+    "habitat": "Tropical and subtropical forests of Borneo",
+    "threats": [
+      "Deforestation for palm oil, rubber, and pulp plantations",
+      "Illegal pet trade",
+      "Mining operations",
+      "Forest fires"
+    ],
+    "description": "The Bornean orangutan is one of three orangutan species and is found only on the island of Borneo. With distinctive red-orange hair, these highly intelligent apes build elaborate nests in trees where they sleep each night. Their numbers have declined by more than 50% over the past 60 years due to habitat loss and hunting.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Bornean_Orangutan_8.1.2012_hero_and_circle_XL_257636/hero_small/6q620w8rg4_Bornean_Orangutan_8.1.2012_hero_and_circle_XL_257636.jpg",
+    "fun_facts": [
+      "Bornean orangutans are the largest tree-dwelling animals in the world",
+      "They share about 97% of their DNA with humans",
+      "Young orangutans stay with their mothers for up to 8 years to learn survival skills"
+    ]
+  },
+  "Cross River Gorilla": {
+    "name": "Cross River Gorilla",
+    "scientific_name": "Gorilla gorilla diehli",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 300 individuals",
+    "habitat": "Lowland montane forests and rainforests of Nigeria and Cameroon",
+    "threats": [
+      "Habitat loss and fragmentation",
+      "Poaching",
+      "Disease",
+      "Small population size"
+    ],
+    "description": "The Cross River gorilla is the most endangered of the gorilla subspecies, confined to a small region along the Nigeria-Cameroon border. They have subtle physical differences from other western gorillas, including shorter palms and a more peaked nostril. Their small population is fragmented across forest patches, making conservation efforts challenging.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Cross_River_Gorilla_8.6.2012_Species/hero_small/8i1zihoy8s_Cross_River_Gorilla_8.6.2012_Species_HI_106003.jpg",
+    "fun_facts": [
+      "Cross River gorillas have been known to use tools, including using sticks to test water depth",
+      "They have distinctive skull and tooth dimensions compared to other gorilla subspecies",
+      "These gorillas were unknown to science until 1904"
+    ]
+  },
+  "Eastern Lowland Gorilla": {
+    "name": "Eastern Lowland Gorilla",
+    "scientific_name": "Gorilla beringei graueri",
+    "conservation_status": "Critically Endangered",
+    "population": "About 3,800 individuals",
+    "habitat": "Lowland tropical forests of eastern Democratic Republic of Congo",
+    "threats": [
+      "Civil unrest and armed conflict",
+      "Illegal mining",
+      "Hunting for bushmeat",
+      "Habitat destruction"
+    ],
+    "description": "Eastern lowland gorillas, also known as Grauer's gorillas, are the largest subspecies of gorilla. Distinguished by their stocky bodies, large hands, and short muzzles, they have experienced a dramatic population decline of over 70% in the past 20 years. Civil unrest in the Democratic Republic of Congo has made conservation efforts particularly challenging.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Eastern_Lowland_Gorilla_/hero_small/1uuq2emw5r_eastern_lowland_gorilla_45210662.jpg",
+    "fun_facts": [
+      "Eastern lowland gorillas can eat over 200 plant species",
+      "Males can weigh up to 460 pounds, making them the largest of all gorilla subspecies",
+      "They live in groups of up to 30 individuals led by a dominant silverback male"
+    ]
+  },
+  "Hawksbill Turtle": {
+    "name": "Hawksbill Turtle",
+    "scientific_name": "Eretmochelys imbricata",
+    "conservation_status": "Critically Endangered",
+    "population": "Unknown, but severely reduced",
+    "habitat": "Tropical coral reefs of the Atlantic, Pacific, and Indian Oceans",
+    "threats": [
+      "Illegal wildlife trade for their decorative shells",
+      "Egg collection",
+      "Coastal development",
+      "Climate change and coral reef degradation"
+    ],
+    "description": "Hawksbill turtles are named for their narrow, pointed beaks that resemble a hawk's bill, which they use to extract food from reef crevices. Their beautiful carapace pattern of overlapping scutes has made them targets for the illegal wildlife trade. These sea turtles play a crucial role in coral reef ecosystems, where they feed primarily on sponges.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Hawksbill_Turtle_swimming/hero_small/3qfpbzegij_Hawksbill_1600x600px.jpg",
+    "fun_facts": [
+      "Hawksbill turtles can change the temperature of their nesting sites, which determines the sex of their offspring",
+      "They have been swimming the world's oceans for over 100 million years",
+      "Their bills are perfectly adapted for extracting food from tight spaces between corals"
+    ]
+  },
+  "Javan Rhino": {
+    "name": "Javan Rhino",
+    "scientific_name": "Rhinoceros sondaicus",
+    "conservation_status": "Critically Endangered",
+    "population": "About 74 individuals",
+    "habitat": "Ujung Kulon National Park, Java, Indonesia",
+    "threats": [
+      "Extremely small population size",
+      "Limited genetic diversity",
+      "Natural disasters (volcano, tsunami)",
+      "Disease"
+    ],
+    "description": "The Javan rhino is one of the rarest large mammals on Earth, with fewer than 80 individuals remaining - all in a single national park in Indonesia. They have a single horn and distinctive fold-like skin that gives them an armored appearance. Unlike other rhino species, Javan rhinos are almost exclusively found in dense lowland tropical rainforests.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Javan_Rhino_hero_image/hero_small/4syoyjfkxy_javan_rhino_8.6.2012_hero_and_circle_HI_105410.jpg",
+    "fun_facts": [
+      "Javan rhinos are the most endangered of all rhino species",
+      "They are extremely shy and were already rare when first described by science in 1822",
+      "They use their prehensile upper lip to grasp leaves and twigs"
+    ]
+  },
+  "Malayan Tiger": {
+    "name": "Malayan Tiger",
+    "scientific_name": "Panthera tigris jacksoni",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 200 individuals",
+    "habitat": "Tropical and subtropical forests of the Malay Peninsula",
+    "threats": [
+      "Poaching for traditional medicine and trophies",
+      "Habitat loss due to palm oil plantations",
+      "Prey depletion",
+      "Human-tiger conflict"
+    ],
+    "description": "The Malayan tiger is a tiger subspecies found only in the southern and central parts of the Malay Peninsula. Smaller than other tiger subspecies, they nonetheless share the distinctive orange coat with black stripes. Their population has declined catastrophically in recent decades, primarily due to poaching and habitat loss.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Malayan_Tiger/hero_small/2ujyjdmyr5_Malayan_Tiger_8.1.2012_Hero_and_Circle_HI_107001.jpg",
+    "fun_facts": [
+      "Malayan tigers were only recognized as a distinct subspecies in 2004",
+      "They are the national animal of Malaysia and feature on the country's coat of arms",
+      "Each tiger has a unique pattern of stripes that can be used to identify individuals"
+    ]
+  },
+  "Sumatran Elephant": {
+    "name": "Sumatran Elephant",
+    "scientific_name": "Elephas maximus sumatranus",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 2,800 individuals",
+    "habitat": "Lowland forests of Sumatra, Indonesia",
+    "threats": [
+      "Habitat loss due to palm oil plantations",
+      "Human-elephant conflict",
+      "Poaching for ivory and body parts",
+      "Capture for domestication"
+    ],
+    "description": "Sumatran elephants are the smallest of the Asian elephant subspecies, with lighter coloration and less depigmentation than other subspecies. Known for their intelligence and strong social bonds, these elephants play a vital role in forest ecology as seed dispersers. Their habitat has been devastated by deforestation for palm oil plantations, leading to a critical conservation status.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Sumatran_Elephant/hero_small/3sy43slpbw_Sumatran_Elephant_Hero_image.jpg",
+    "fun_facts": [
+      "Sumatran elephants have 20 pairs of ribs, compared to 19 in other Asian elephant subspecies",
+      "They have the brightest coloration of all Asian elephants",
+      "These elephants can consume up to 330 pounds of vegetation per day"
+    ]
+  }
+}

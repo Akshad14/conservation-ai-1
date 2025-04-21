@@ -1,0 +1,255 @@
+{% extends 'layout.html' %}
+
+{% block title %}Audio Analysis Results{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">
+        <i class="fas fa-microphone text-primary me-2"></i>
+        Audio Analysis Results
+    </h1>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-file-audio me-2"></i>
+                        Analysis Summary
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert {% if analysis_result.endangered %}alert-warning{% else %}alert-info{% endif %}">
+                        {% if analysis_result.endangered %}
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Endangered Species Detected!</strong>
+                        {% else %}
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Species Identified.</strong> Not classified as endangered.
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="h4 mb-3">Detected Species</h3>
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <!-- Using Font Awesome icon as a placeholder -->
+                                <i class="fas fa-paw text-warning" style="font-size: 3rem;"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-0">{{ analysis_result.species }}</h4>
+                                <p class="text-muted mb-0">{{ species_details.scientific_name }}</p>
+                                <span class="badge bg-{{ 'danger' if analysis_result.conservation_status == 'Critically Endangered' else 'warning' }}">
+                                    {{ analysis_result.conservation_status }}
+                                </span>
+                                <span class="badge bg-info">
+                                    Confidence: {{ (analysis_result.confidence * 100) | round(2) }}%
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if analysis_result.gunshot_detected %}
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong>Warning:</strong> Gunshot detected at approximately {{ analysis_result.gunshot_timestamp | round(2) }} seconds into the audio.
+                    </div>
+                    {% endif %}
+                    
+                    <h3 class="h5 mb-3">Probability Distribution</h3>
+                    <canvas id="probabilityChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-play-circle me-2"></i>
+                        Audio Player
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Filename: {{ filename }}</p>
+                    <audio controls class="w-100">
+                        <source src="{{ url_for('static', filename='uploads/' + filename) }}" type="audio/mpeg">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Species Information
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <h3 class="h4 mb-3">{{ species_details.name }}</h3>
+                    
+                    <div class="mb-3">
+                        <strong>Scientific Name:</strong>
+                        <p>{{ species_details.scientific_name }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Conservation Status:</strong>
+                        <p>
+                            <span class="badge bg-{{ 'danger' if species_details.conservation_status == 'Critically Endangered' else 'warning' }}">
+                                {{ species_details.conservation_status }}
+                            </span>
+                        </p>
+                    </div>
+                    
+                    {% if species_details.population %}
+                    <div class="mb-3">
+                        <strong>Population:</strong>
+                        <p>{{ species_details.population }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <strong>Habitat:</strong>
+                        <p>{{ species_details.habitat }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Threats:</strong>
+                        <ul class="mb-0">
+                            {% for threat in species_details.threats %}
+                            <li>{{ threat }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <p>{{ species_details.description }}</p>
+                    </div>
+                    
+                    {% if species_details.fun_facts %}
+                    <div class="mb-3">
+                        <strong>Fun Facts:</strong>
+                        <ul class="mb-0">
+                            {% for fact in species_details.fun_facts %}
+                            <li>{{ fact }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('species_info', species_name=species_details.name) }}" class="btn btn-outline-success">
+                            <i class="fas fa-search me-2"></i>
+                            View Detailed Information
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Another File
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('index') }}#upload-section" class="btn btn-primary">
+                            <i class="fas fa-file-audio me-2"></i>
+                            Upload Audio
+                        </a>
+                        <a href="{{ url_for('index') }}#upload-section" class="btn btn-warning">
+                            <i class="fas fa-file-image me-2"></i>
+                            Upload Image
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get probability distribution data from the analysis result
+    const probData = {{ analysis_result.probability_distribution | tojson }};
+    
+    // Extract species names and probabilities
+    const species = Object.keys(probData);
+    const probabilities = Object.values(probData);
+    
+    // Find top 5 species by probability
+    const topSpeciesIndices = [...probabilities.keys()]
+        .sort((a, b) => probabilities[b] - probabilities[a])
+        .slice(0, 5);
+    
+    const topSpecies = topSpeciesIndices.map(i => species[i]);
+    const topProbabilities = topSpeciesIndices.map(i => probabilities[i] * 100); // Convert to percentages
+    
+    // Create chart for probability distribution
+    const ctx = document.getElementById('probabilityChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: topSpecies,
+            datasets: [{
+                label: 'Confidence (%)',
+                data: topProbabilities,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)',
+                    'rgba(54, 162, 235, 0.7)',
+                    'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)',
+                    'rgba(153, 102, 255, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `Confidence: ${context.raw.toFixed(2)}%`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Confidence (%)'
+                    },
+                    max: 100
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Species'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
