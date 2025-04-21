@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="card border-danger mb-3 shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0"><i class="fas fa-exclamation-circle me-2"></i>500 Server Error</h2>
+                </div>
+                <div class="card-body text-center p-5">
+                    <h3 class="card-title mb-4">Oops! Something went wrong on our end.</h3>
+                    <p class="card-text mb-4">We're experiencing some technical difficulties. Our team has been notified and is working to fix the issue.</p>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-home me-2"></i>Return to Homepage
+                    </a>
+                </div>
+                <div class="card-footer bg-light">
+                    <div class="text-muted">
+                        <small>If this problem persists, please contact the site administrator.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
