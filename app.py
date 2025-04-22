@@ -52,6 +52,13 @@ with app.app_context():
 def index():
     return render_template('index.html')
 
+@app.route('/detection_history')
+def detection_history():
+    from models import Upload
+    # Get the most recent 20 detections
+    recent_uploads = Upload.query.order_by(Upload.uploaded_at.desc()).limit(20).all()
+    return render_template('detection_history.html', uploads=recent_uploads)
+
 def allowed_audio_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_AUDIO_EXTENSIONS
 
@@ -132,6 +139,19 @@ def upload_image():
             
             # Get more information about the detected species
             species_details = utils.get_species_info(species_info['species'])
+            
+            # Save the detection result to the database
+            from models import Upload
+            upload = Upload(
+                filename=filename,
+                file_type='image',
+                detection_result=str(species_info),
+                species_detected=species_info['species'],
+                confidence_score=species_info['confidence']
+            )
+            db.session.add(upload)
+            db.session.commit()
+            logger.info(f"Saved image analysis to database: {filename}")
             
             return render_template(
                 'image_analysis.html',

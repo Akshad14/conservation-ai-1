@@ -30,6 +30,28 @@
                             <i class="fas fa-home me-1"></i> Home
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/detection_history' %}active{% endif %}" href="{{ url_for('detection_history') }}">
+                            <i class="fas fa-history me-1"></i> Detection History
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="analysisDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-upload me-1"></i> Upload & Analyze
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="analysisDropdown">
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('index') }}#upload-section">
+                                    <i class="fas fa-microphone me-1"></i> Audio Analysis
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('index') }}#upload-section">
+                                    <i class="fas fa-camera me-1"></i> Image Analysis
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -75,7 +97,7 @@
             </div>
             <hr>
             <div class="text-center text-muted">
-                <small>&copy; 2023 Wildlife Conservation Tool. All rights reserved.</small>
+                <small>&copy; 2025 Wildlife Conservation Tool. All rights reserved.</small>
             </div>
         </div>
     </footer>

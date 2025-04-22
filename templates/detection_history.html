@@ -1,0 +1,60 @@
+{% extends 'layout.html' %}
+
+{% block title %}Detection History{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h2 class="mb-0"><i class="fas fa-history me-2"></i>Recent Detection History</h2>
+        </div>
+        <div class="card-body">
+            {% if uploads %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date/Time</th>
+                                <th>File Type</th>
+                                <th>Filename</th>
+                                <th>Species Detected</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for upload in uploads %}
+                            <tr>
+                                <td>{{ upload.uploaded_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>
+                                    {% if upload.file_type == 'audio' %}
+                                        <span class="badge bg-info"><i class="fas fa-volume-up me-1"></i>Audio</span>
+                                    {% else %}
+                                        <span class="badge bg-success"><i class="fas fa-image me-1"></i>Image</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ upload.filename }}</td>
+                                <td>
+                                    <a href="{{ url_for('species_info', species_name=upload.species_detected) }}">
+                                        {{ upload.species_detected }}
+                                    </a>
+                                </td>
+                                <td>{{ (upload.confidence_score * 100) | round(2) }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>No detection records found. Try uploading some audio or image files for analysis.
+                </div>
+            {% endif %}
+        </div>
+        <div class="card-footer">
+            <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
