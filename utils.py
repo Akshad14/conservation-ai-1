@@ -7,7 +7,7 @@ logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 # Path to the species information file
-SPECIES_INFO_FILE = 'static/data/endangered_species.json'
+SPECIES_INFO_FILE = 'static/data/rare_endangered_species.json'
 
 def load_species_data():
     """Load species information from the JSON file"""

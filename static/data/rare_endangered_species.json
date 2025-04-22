@@ -1,0 +1,141 @@
+{
+  "Vaquita": {
+    "name": "Vaquita",
+    "scientific_name": "Phocoena sinus",
+    "conservation_status": "Critically Endangered",
+    "population": "Fewer than 10 individuals",
+    "habitat": "Northern Gulf of California, Mexico",
+    "threats": [
+      "Entanglement in illegal fishing gear",
+      "Habitat degradation",
+      "Small population size leading to inbreeding"
+    ],
+    "description": "The vaquita is the world's smallest cetacean and the most endangered marine mammal. These small porpoises are recognizable by the dark rings around their eyes and lips, and their rounded dorsal fins. Despite conservation efforts, illegal fishing for the totoaba fish has driven vaquitas to the brink of extinction.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Vaquita_1/hero_small/7rwvkdn37n_vaquita_1600x600px.jpg",
+    "fun_facts": [
+      "Vaquitas were only discovered by science in 1958",
+      "They are the smallest porpoise species, growing to about 5 feet in length",
+      "They are sometimes called the 'panda of the sea' due to the dark markings around their eyes"
+    ]
+  },
+  "Amur Leopard": {
+    "name": "Amur Leopard",
+    "scientific_name": "Panthera pardus orientalis",
+    "conservation_status": "Critically Endangered",
+    "population": "Less than 100 individuals",
+    "habitat": "Temperate forests of Far Eastern Russia and northern China",
+    "threats": [
+      "Poaching",
+      "Habitat loss due to logging and development",
+      "Climate change",
+      "Inbreeding due to small population size"
+    ],
+    "description": "The Amur leopard is one of the rarest big cats in the world. Known for its beautiful spotted coat and long limbs, this solitary predator has adapted to life in cold, mountainous terrain. With fewer than 100 individuals remaining in the wild, intensive conservation efforts are underway to save this subspecies from extinction.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Amur_Leopard_/hero_small/45qmc6n22_amur_leopard_1600x600px.jpg",
+    "fun_facts": [
+      "Amur leopards can leap more than 19 feet horizontally and up to 10 feet vertically",
+      "They are excellent climbers and often drag their prey up trees to protect it from scavengers",
+      "Unlike most other cat species, Amur leopards can survive in snow-covered regions"
+    ]
+  },
+  "Javan Rhino": {
+    "name": "Javan Rhino",
+    "scientific_name": "Rhinoceros sondaicus",
+    "conservation_status": "Critically Endangered",
+    "population": "About 74 individuals",
+    "habitat": "Ujung Kulon National Park, Java, Indonesia",
+    "threats": [
+      "Extremely small population size",
+      "Limited genetic diversity",
+      "Natural disasters (volcano, tsunami)",
+      "Disease"
+    ],
+    "description": "The Javan rhino is one of the rarest large mammals on Earth, with fewer than 80 individuals remaining - all in a single national park in Indonesia. They have a single horn and distinctive fold-like skin that gives them an armored appearance. Unlike other rhino species, Javan rhinos are almost exclusively found in dense lowland tropical rainforests.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Javan_Rhino_hero_image/hero_small/4syoyjfkxy_javan_rhino_8.6.2012_hero_and_circle_HI_105410.jpg",
+    "fun_facts": [
+      "Javan rhinos are the most endangered of all rhino species",
+      "They are extremely shy and were already rare when first described by science in 1822",
+      "They use their prehensile upper lip to grasp leaves and twigs"
+    ]
+  },
+  "Northern White Rhino": {
+    "name": "Northern White Rhino",
+    "scientific_name": "Ceratotherium simum cottoni",
+    "conservation_status": "Critically Endangered",
+    "population": "Only 2 individuals (both female)",
+    "habitat": "Formerly grasslands and savannas of East and Central Africa",
+    "threats": [
+      "Poaching for horns",
+      "Armed conflict in range countries",
+      "Habitat loss",
+      "Functionally extinct with no breeding males remaining"
+    ],
+    "description": "The Northern White Rhino is functionally extinct with only two females remaining. The last male, Sudan, died in 2018. These massive herbivores once roamed the grasslands of Central Africa but were decimated by poaching for their horns. Scientists are now attempting to save the subspecies through advanced reproductive technologies using stored sperm and egg harvesting from the remaining females.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Northern_White_Rhino/story_full_width/1aobw7w1wl_northern_white_rhino_hero.jpg",
+    "fun_facts": [
+      "The last two Northern White Rhinos are protected 24/7 by armed guards",
+      "They are the second-largest land mammal after elephants",
+      "Scientists are attempting to create embryos in labs to save the subspecies from extinction"
+    ]
+  },
+  "Sumatran Orangutan": {
+    "name": "Sumatran Orangutan",
+    "scientific_name": "Pongo abelii",
+    "conservation_status": "Critically Endangered",
+    "population": "Around 14,000 individuals",
+    "habitat": "Tropical rainforests of Sumatra, Indonesia",
+    "threats": [
+      "Deforestation for palm oil plantations",
+      "Illegal wildlife trade",
+      "Human encroachment",
+      "Infrastructure development"
+    ],
+    "description": "The Sumatran orangutan is one of the three species of orangutans. These critically endangered primates are known for their distinctive reddish hair and highly intelligent behavior. They spend most of their lives in trees and rarely come down to the ground. Females only give birth every 8-9 years, which is the longest inter-birth interval of any mammal, making population recovery extremely slow.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Sumatran_Orangutan_New_Hero_Image/hero_small/3cgfhcbwfd_Medium_WW226365.jpg",
+    "fun_facts": [
+      "Sumatran orangutans use tools in the wild, including sticks to extract honey and insects",
+      "They have been observed self-medicating with plants to treat ailments",
+      "They share approximately 97% of their DNA with humans"
+    ]
+  },
+  "Domestic Cat": {
+    "name": "Domestic Cat",
+    "scientific_name": "Felis catus",
+    "conservation_status": "Least Concern",
+    "population": "Estimated 600 million worldwide",
+    "habitat": "Found on all continents except Antarctica, often living with humans",
+    "threats": [
+      "Feral populations facing disease",
+      "Vehicle accidents",
+      "Predation by other animals",
+      "Human cruelty in some regions"
+    ],
+    "description": "The domestic cat is one of the most popular pets worldwide. They are small carnivorous mammals that have been living alongside humans for thousands of years. While domesticated cats are abundant, they face challenges in some environments, particularly when they become feral. Domestic cats come in various breeds with different coat patterns, colors, and temperaments.",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1200px-Cat03.jpg",
+    "fun_facts": [
+      "Cats spend approximately 70% of their lives sleeping",
+      "A cat's purr has a frequency that can promote healing and bone growth",
+      "Domestic cats retain many hunting behaviors of their wild ancestors despite domestication"
+    ]
+  },
+  "Gray Wolf": {
+    "name": "Gray Wolf",
+    "scientific_name": "Canis lupus",
+    "conservation_status": "Least Concern",
+    "population": "About 200,000-250,000 worldwide",
+    "habitat": "Forests, tundra, mountains, grasslands across North America and Eurasia",
+    "threats": [
+      "Habitat fragmentation",
+      "Hunting and trapping",
+      "Human-wildlife conflict",
+      "Hybridization with domestic dogs and coyotes"
+    ],
+    "description": "The gray wolf is the largest wild member of the Canidae family. These highly social animals live in packs and are known for their complex communication skills, including their distinctive howls. Once nearly exterminated in parts of North America and Europe, conservation efforts have helped wolf populations recover in some regions, though they remain controversial in areas where they interact with livestock.",
+    "image_url": "https://files.worldwildlife.org/wwfcmsprod/images/Gray_Wolf_Canis_lupus_WW292632/hero_small/5tg9wdj7p5_Gray_Wolf_Canis_lupus_WW292632.jpg",
+    "fun_facts": [
+      "Gray wolves can run up to 35 miles per hour and travel up to 125 miles in a day",
+      "Wolf packs have a complex social hierarchy led by an alpha pair",
+      "They can hear sounds up to 6 miles away in the forest and 10 miles away in open areas"
+    ]
+  }
+}
