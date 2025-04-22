@@ -23,7 +23,9 @@ app.secret_key = os.environ.get("SESSION_SECRET", "default-secret-key-for-develo
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # needed for url_for to generate with https
 
 # Configure the database, relative to the app instance folder
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///conservation.db")
+database_url = os.environ.get("DATABASE_URL")
+logger.info(f"Using database URL: {database_url}")
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
@@ -79,6 +81,19 @@ def upload_audio():
             
             # Get more information about the detected species
             species_details = utils.get_species_info(species_info['species'])
+            
+            # Save the detection result to the database
+            from models import Upload
+            upload = Upload(
+                filename=filename,
+                file_type='audio',
+                detection_result=str(species_info),
+                species_detected=species_info['species'],
+                confidence_score=species_info['confidence']
+            )
+            db.session.add(upload)
+            db.session.commit()
+            logger.info(f"Saved audio analysis to database: {filename}")
             
             return render_template(
                 'audio_analysis.html',
