@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 SAMPLE_RATE = 22050
 DURATION = 5  # seconds
 N_MFCC = 13
-HOP_LENGTH = 512
 N_FFT = 2048
+HOP_LENGTH = 512
 
 # A simple model for animal sound classification
 class AudioClassifier:
@@ -68,8 +68,8 @@ class AudioClassifier:
         # based on audio features
         
         # The number of features must match what we extract in preprocess_audio
-        # We extract: 13 MFCCs + ZCR + spectral_centroid + spectral_rolloff + highfreq_ratio + 1 additional flag
-        n_features = 18  # Total number of features we'll extract (including wolf detection)
+        # We extract: 13 MFCCs + ZCR + spectral_centroid + spectral_rolloff + highfreq_ratio + cat_indicator + wolf_indicator
+        n_features = 19  # Total number of features we'll extract (including cat and wolf detection)
         
         # Generate some synthetic training data based on basic audio properties
         X_train = np.random.random((80, n_features))  # n_features, 80 samples (10 per class)
