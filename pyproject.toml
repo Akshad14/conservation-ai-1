@@ -17,4 +17,6 @@ dependencies = [
     "tensorflow>=2.14.0",
     "pillow>=11.2.1",
     "scikit-learn>=1.6.1",
+    "openai>=1.75.0",
+    "trafilatura>=2.0.0",
 ]

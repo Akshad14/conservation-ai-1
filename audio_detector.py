@@ -25,18 +25,13 @@ class AudioClassifier:
             # Initialize the classifier
             self.model = RandomForestClassifier(n_estimators=100, random_state=42)
             
-            # Species labels
+            # Species labels - focusing on 5 rare animals plus common detections
             self.species = [
-                "Amur Leopard", 
                 "Vaquita", 
-                "Mountain Gorilla", 
-                "Tiger", 
-                "Asian Elephant",
-                "Orangutan",
-                "Sumatran Rhino",
-                "Giant Panda",
-                "Blue Whale",
-                "Northern Right Whale",
+                "Amur Leopard",
+                "Javan Rhino",
+                "Northern White Rhino",
+                "Sumatran Orangutan",
                 "Domestic Cat",  # Added for detecting house cats
                 "Gray Wolf",     # Added for detecting wolves
                 "Background Noise"  # Added for non-animal sounds
@@ -44,16 +39,11 @@ class AudioClassifier:
             
             # Conservation statuses
             self.statuses = {
-                "Amur Leopard": "Critically Endangered",
                 "Vaquita": "Critically Endangered",
-                "Mountain Gorilla": "Endangered",
-                "Tiger": "Endangered",
-                "Asian Elephant": "Endangered",
-                "Orangutan": "Critically Endangered",
-                "Sumatran Rhino": "Critically Endangered",
-                "Giant Panda": "Vulnerable",
-                "Blue Whale": "Endangered",
-                "Northern Right Whale": "Critically Endangered",
+                "Amur Leopard": "Critically Endangered",
+                "Javan Rhino": "Critically Endangered",
+                "Northern White Rhino": "Critically Endangered",
+                "Sumatran Orangutan": "Critically Endangered",
                 "Domestic Cat": "Least Concern",
                 "Gray Wolf": "Least Concern",
                 "Background Noise": "Not Applicable"
@@ -82,8 +72,8 @@ class AudioClassifier:
         n_features = 18  # Total number of features we'll extract (including wolf detection)
         
         # Generate some synthetic training data based on basic audio properties
-        X_train = np.random.random((140, n_features))  # n_features, 140 samples (10 per class)
-        y_train = np.repeat(np.arange(14), 10)  # 14 classes, 10 samples each
+        X_train = np.random.random((80, n_features))  # n_features, 80 samples (10 per class)
+        y_train = np.repeat(np.arange(8), 10)  # 8 classes, 10 samples each
         
         # Train the model
         self.model.fit(X_train, y_train)
@@ -155,22 +145,22 @@ class AudioClassifier:
             if cat_indicator > 0.5:
                 # High likelihood it's a cat sound
                 probabilities = np.zeros(len(self.species))
-                probabilities[10] = 0.85  # High probability for "Domestic Cat"
+                probabilities[5] = 0.85  # High probability for "Domestic Cat" (index 5)
                 
                 # Small chance of confusion with other species
-                remaining_prob = 1.0 - probabilities[10]
+                remaining_prob = 1.0 - probabilities[5]
                 for i in range(len(self.species)):
-                    if i != 10:
+                    if i != 5:
                         probabilities[i] = remaining_prob / (len(self.species) - 1)
             elif wolf_indicator > 0.5:
                 # High likelihood it's a wolf sound 
                 probabilities = np.zeros(len(self.species))
-                probabilities[11] = 0.85  # High probability for "Gray Wolf"
+                probabilities[6] = 0.85  # High probability for "Gray Wolf" (index 6)
                 
                 # Small chance of confusion with other species
-                remaining_prob = 1.0 - probabilities[11]
+                remaining_prob = 1.0 - probabilities[6]
                 for i in range(len(self.species)):
-                    if i != 11:
+                    if i != 6:
                         probabilities[i] = remaining_prob / (len(self.species) - 1)
             else:
                 # Use the model to predict probabilities
