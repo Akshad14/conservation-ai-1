@@ -34,6 +34,7 @@ class ImageClassifier:
                 "Sumatran Elephant",
                 "Domestic Cat",  # Added for detecting house cats
                 "Lion",  # Added for detecting lions
+                "Gray Wolf",     # Added for detecting wolves
                 "Other Animal"   # For other animals
             ]
             
@@ -51,6 +52,7 @@ class ImageClassifier:
                 "Sumatran Elephant": "Critically Endangered",
                 "Domestic Cat": "Least Concern",
                 "Lion": "Vulnerable",
+                "Gray Wolf": "Least Concern",
                 "Other Animal": "Not Evaluated"
             }
             
@@ -69,9 +71,13 @@ class ImageClassifier:
         # This is a placeholder for actual training
         # In a real implementation, we would load a pre-trained CNN model
         
+        # Calculate the number of features that we'll extract in preprocess_image
+        # We have: 7 basic features + 8 bins for each RGB histogram + 2 filename features = 33 features
+        n_features = 33
+        
         # Generate some synthetic training data based on basic image properties
-        X_train = np.random.random((130, 10))  # 10 features, 130 samples (10 per class)
-        y_train = np.repeat(np.arange(13), 10)  # 13 classes, 10 samples each
+        X_train = np.random.random((140, n_features))  # n_features, 140 samples (10 per class)
+        y_train = np.repeat(np.arange(14), 10)  # 14 classes, 10 samples each
         
         # Train the model
         self.model.fit(X_train, y_train)
@@ -133,11 +139,12 @@ class ImageClassifier:
             # Add information from filename
             filename = os.path.basename(image_path).lower()
             
-            # Simple feature to detect if the filename suggests it's a cat/lion
+            # Simple feature to detect if the filename suggests it's a cat/lion/wolf
             cat_in_filename = 1.0 if ("cat" in filename or "kitty" in filename) else 0.0
             lion_in_filename = 1.0 if "lion" in filename else 0.0
+            wolf_in_filename = 1.0 if ("wolf" in filename or "wolves" in filename) else 0.0
             
-            features = np.append(features, [cat_in_filename, lion_in_filename])
+            features = np.append(features, [cat_in_filename, lion_in_filename, wolf_in_filename])
             
             # Reshape for model input
             return features.reshape(1, -1), img_array
@@ -152,14 +159,25 @@ class ImageClassifier:
             features, img_array = image_features
             
             # Check if filename suggests specific animals
-            cat_feature = features[0, -2]
-            lion_feature = features[0, -1]
+            cat_feature = features[0, -3]  # Now at -3 position
+            lion_feature = features[0, -2] # Now at -2 position
+            wolf_feature = features[0, -1] # New wolf feature at -1 position
             
             # Check for orange/tan coloration typical of lions/cats
             orange_intensity = features[0, 6]
             
-            # This is a very simplified approach for demonstration
-            if lion_feature > 0.5 or (orange_intensity > 0.15 and np.mean(img_array) > 100):
+            # Wolf detection based on filename
+            if wolf_feature > 0.5:
+                # High likelihood it's a wolf image
+                probabilities = np.zeros(len(self.species))
+                probabilities[12] = 0.85  # High probability for "Gray Wolf"
+                
+                # Small chance of confusion with other predators
+                probabilities[0] = 0.05  # Small chance it's an Amur Leopard
+                probabilities[11] = 0.05  # Small chance it's a Lion
+                probabilities[7] = 0.05  # Small chance it's a Malayan Tiger
+            # Lion detection based on filename or color
+            elif lion_feature > 0.5 or (orange_intensity > 0.15 and np.mean(img_array) > 100):
                 # High likelihood it's a lion image
                 probabilities = np.zeros(len(self.species))
                 probabilities[11] = 0.85  # High probability for "Lion"
@@ -168,6 +186,7 @@ class ImageClassifier:
                 probabilities[0] = 0.05  # Small chance it's an Amur Leopard
                 probabilities[7] = 0.05  # Small chance it's a Malayan Tiger
                 probabilities[10] = 0.05  # Small chance it's a Domestic Cat
+            # Cat detection based on filename
             elif cat_feature > 0.5:
                 # High likelihood it's a domestic cat
                 probabilities = np.zeros(len(self.species))
@@ -241,9 +260,23 @@ def analyze_image(image_path):
         # Make prediction
         result = image_classifier.predict(image_features)
         
-        # Additional heuristic for lion detection in filenames
+        # Additional heuristic for animal detection in filenames
         filename = os.path.basename(image_path).lower()
-        if "lion" in filename and result['species'] != "Lion":
+        
+        # Check for wolf in filename
+        if ("wolf" in filename or "wolves" in filename) and result['species'] != "Gray Wolf":
+            # Override prediction if filename strongly suggests it's a wolf
+            new_probs = {species: 0.05 for species in image_classifier.species}
+            new_probs["Gray Wolf"] = 0.85
+            result = {
+                'species': "Gray Wolf",
+                'confidence': 0.85,
+                'endangered': False,
+                'conservation_status': "Least Concern",
+                'probability_distribution': new_probs
+            }
+        # Check for lion in filename
+        elif "lion" in filename and result['species'] != "Lion":
             # Override prediction if filename strongly suggests it's a lion
             new_probs = {species: 0.05 for species in image_classifier.species}
             new_probs["Lion"] = 0.75
