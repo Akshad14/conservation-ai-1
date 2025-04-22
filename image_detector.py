@@ -72,8 +72,8 @@ class ImageClassifier:
         # In a real implementation, we would load a pre-trained CNN model
         
         # Calculate the number of features that we'll extract in preprocess_image
-        # We have: 7 basic features + 8 bins for each RGB histogram + 2 filename features = 33 features
-        n_features = 33
+        # We have: 7 basic features + 8 bins for each RGB histogram + 3 filename features = 34 features
+        n_features = 34
         
         # Generate some synthetic training data based on basic image properties
         X_train = np.random.random((140, n_features))  # n_features, 140 samples (10 per class)

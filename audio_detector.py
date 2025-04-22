@@ -79,11 +79,11 @@ class AudioClassifier:
         
         # The number of features must match what we extract in preprocess_audio
         # We extract: 13 MFCCs + ZCR + spectral_centroid + spectral_rolloff + highfreq_ratio + 1 additional flag
-        n_features = 17  # Total number of features we'll extract
+        n_features = 18  # Total number of features we'll extract (including wolf detection)
         
         # Generate some synthetic training data based on basic audio properties
-        X_train = np.random.random((130, n_features))  # n_features, 130 samples (10 per class)
-        y_train = np.repeat(np.arange(13), 10)  # 13 classes, 10 samples each
+        X_train = np.random.random((140, n_features))  # n_features, 140 samples (10 per class)
+        y_train = np.repeat(np.arange(14), 10)  # 14 classes, 10 samples each
         
         # Train the model
         self.model.fit(X_train, y_train)
@@ -132,9 +132,9 @@ class AudioClassifier:
             # These are intentionally simplistic for demonstration
             if highfreq_ratio > 0.4 and np.max(y) < 0.7:
                 # If the file likely contains high-pitched meows, bias toward cats
-                features = np.append(features, [0.9])  # Add a "cat indicator" feature
+                features = np.append(features, [0.9, 0.1])  # Add a "cat indicator" feature and a "wolf indicator" feature
             else:
-                features = np.append(features, [0.1])
+                features = np.append(features, [0.1, 0.1])  # Add a neutral "cat indicator" and "wolf indicator" feature
             
             # Reshape for model input
             return features.reshape(1, -1)
@@ -146,12 +146,13 @@ class AudioClassifier:
     def predict(self, audio_features):
         logger.info("Predicting species from audio features")
         try:
-            # Get high frequency ratio as the last feature
-            highfreq_feature = audio_features[0, -1]
+            # Get features
+            cat_indicator = audio_features[0, -2]  # Second to last feature
+            wolf_indicator = audio_features[0, -1]  # Last feature
             
             # Basic features for preliminary detection
             # This is a very simplified approach for demonstration
-            if highfreq_feature > 0.5:
+            if cat_indicator > 0.5:
                 # High likelihood it's a cat sound
                 probabilities = np.zeros(len(self.species))
                 probabilities[10] = 0.85  # High probability for "Domestic Cat"
@@ -160,6 +161,16 @@ class AudioClassifier:
                 remaining_prob = 1.0 - probabilities[10]
                 for i in range(len(self.species)):
                     if i != 10:
+                        probabilities[i] = remaining_prob / (len(self.species) - 1)
+            elif wolf_indicator > 0.5:
+                # High likelihood it's a wolf sound 
+                probabilities = np.zeros(len(self.species))
+                probabilities[11] = 0.85  # High probability for "Gray Wolf"
+                
+                # Small chance of confusion with other species
+                remaining_prob = 1.0 - probabilities[11]
+                for i in range(len(self.species)):
+                    if i != 11:
                         probabilities[i] = remaining_prob / (len(self.species) - 1)
             else:
                 # Use the model to predict probabilities
