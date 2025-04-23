@@ -5,8 +5,8 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
-import audio_detector
-import image_detector
+import new_audio_detector as audio_detector
+import new_image_detector as image_detector
 import utils
 
 # Configure logging
