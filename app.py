@@ -89,14 +89,27 @@ def upload_audio():
             # Get more information about the detected species
             species_details = utils.get_species_info(species_info['species'])
             
-            # Save the detection result to the database
+            # Save the detection result to the database - convert to JSON for safety
+            import json
+            
+            # Convert NumPy values to Python native types for JSON serialization
+            detection_result = {
+                'species': species_info['species'],
+                'confidence': float(species_info['confidence']),
+                'endangered': bool(species_info['endangered']),
+                'conservation_status': species_info['conservation_status'],
+                'probability_distribution': {
+                    k: float(v) for k, v in species_info['probability_distribution'].items()
+                }
+            }
+            
             from models import Upload
             upload = Upload(
                 filename=filename,
                 file_type='audio',
-                detection_result=str(species_info),
+                detection_result=json.dumps(detection_result),
                 species_detected=species_info['species'],
-                confidence_score=species_info['confidence']
+                confidence_score=float(species_info['confidence'])
             )
             db.session.add(upload)
             db.session.commit()
@@ -140,14 +153,27 @@ def upload_image():
             # Get more information about the detected species
             species_details = utils.get_species_info(species_info['species'])
             
-            # Save the detection result to the database
+            # Save the detection result to the database - convert to JSON for safety
+            import json
+            
+            # Convert values to Python native types for JSON serialization
+            detection_result = {
+                'species': species_info['species'],
+                'confidence': float(species_info['confidence']),
+                'endangered': bool(species_info['endangered']),
+                'conservation_status': species_info['conservation_status'],
+                'probability_distribution': {
+                    k: float(v) for k, v in species_info['probability_distribution'].items()
+                } if 'probability_distribution' in species_info else {}
+            }
+            
             from models import Upload
             upload = Upload(
                 filename=filename,
                 file_type='image',
-                detection_result=str(species_info),
+                detection_result=json.dumps(detection_result),
                 species_detected=species_info['species'],
-                confidence_score=species_info['confidence']
+                confidence_score=float(species_info['confidence'])
             )
             db.session.add(upload)
             db.session.commit()

@@ -98,9 +98,9 @@ def analyze_audio(audio_path):
         species = audio_label_encoder.inverse_transform([prediction])[0]
         confidence = probabilities[prediction]
         
-        # Get probability distribution
+        # Get probability distribution - convert numpy types to Python native types
         class_names = audio_label_encoder.classes_
-        probability_distribution = {name: float(prob) for name, prob in zip(class_names, probabilities)}
+        probability_distribution = {str(name): float(prob) for name, prob in zip(class_names, probabilities)}
         
         # Conservation statuses mapping
         conservation_statuses = {
