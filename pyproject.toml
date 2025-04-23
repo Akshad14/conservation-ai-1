@@ -1,7 +1,7 @@
 [project]
-name = "repl-nix-workspace"
+name = "Endangered Species Detection"
 version = "0.1.0"
-description = "Add your description here"
+description = "Detect endangered animals from images/audio using classification models."
 requires-python = ">=3.11"
 dependencies = [
     "email-validator>=2.2.0",

@@ -2,8 +2,6 @@
 
 This sophisticated conservation technology platform leverages machine learning to detect, track, and engage users in protecting endangered wildlife through innovative audio and visual analysis technologies.
 
-## Demo
-![Platform Demo](https://replit.com/badge/github/yourusername/conservation-platform)
 
 ## Table of Contents
 - [Overview](#overview)
