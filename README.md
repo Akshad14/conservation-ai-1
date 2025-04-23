@@ -113,7 +113,7 @@ The audio detector extracts features such as:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/conservation-platform.git
+   git clone https://github.com/navingohite/conservation-platform.git
    cd conservation-platform
    ```
 
@@ -125,7 +125,7 @@ The audio detector extracts features such as:
 
 3. **Install dependencies**
    ```bash
-   pip install -r project_dependencies.txt
+   pip install -r requirements.txt
    ```
 
 4. **Set up the PostgreSQL database**
