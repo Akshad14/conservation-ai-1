@@ -32,7 +32,17 @@
                                         <span class="badge bg-success"><i class="fas fa-image me-1"></i>Image</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ upload.filename }}</td>
+                                <td>
+                                    {% if upload.file_type == 'audio' %}
+                                        <a href="{{ url_for('uploaded_file', filename=upload.filename) }}" target="_blank" title="Play audio">
+                                            <i class="fas fa-play-circle me-1"></i>{{ upload.filename }}
+                                        </a>
+                                    {% else %}
+                                        <a href="{{ url_for('uploaded_file', filename=upload.filename) }}" target="_blank" title="View image">
+                                            <i class="fas fa-image me-1"></i>{{ upload.filename }}
+                                        </a>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     <a href="{{ url_for('species_info', species_name=upload.species_detected) }}">
                                         {{ upload.species_detected }}

@@ -59,7 +59,7 @@
                         <!-- Display the uploaded image -->
                         <div class="border p-3 mb-3">
                             <div class="mb-2 text-muted">Filename: {{ filename }}</div>
-                            <img src="{{ url_for('static', filename='uploads/' + filename) }}" 
+                            <img src="{{ url_for('uploaded_file', filename=filename) }}" 
                                  alt="Uploaded image of {{ analysis_result.species }}" 
                                  class="img-fluid rounded" 
                                  style="max-height: 300px;">
