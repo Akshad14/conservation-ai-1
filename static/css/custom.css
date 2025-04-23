@@ -1,6 +1,6 @@
 /* Custom styles for Endangered Species Conservation Platform */
 
-/* Override Bootstrap dark theme colors and add custom variables */
+/* Override Bootstrap light theme colors and add custom variables */
 :root {
     --primary-color: #4CAF50;
     --secondary-color: #FF9800;
@@ -8,18 +8,19 @@
     --light-green: #8BC34A;
     --accent-color: #7048e8;
     --danger-color: #e53935;
-    --dark-bg: #121212;
-    --card-bg: #1e1e1e;
-    --border-color: rgba(255, 255, 255, 0.1);
+    --light-bg: #f8f9fa;
+    --card-bg: #ffffff;
+    --border-color: rgba(0, 0, 0, 0.1);
 }
 
 /* Base styles */
 body {
     font-family: 'Inter', sans-serif;
-    background-color: var(--dark-bg);
+    background-color: var(--light-bg);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    color: #333;
 }
 
 main {
@@ -32,6 +33,7 @@ main {
 h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
     letter-spacing: -0.02em;
+    color: #212529;
 }
 
 .gradient-text {
@@ -101,7 +103,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .species-detail h3 {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     padding-bottom: 0.5rem;
     margin-bottom: 1rem;
 }
@@ -111,7 +113,7 @@ footer {
     margin-top: 4rem;
     padding-top: 3rem;
     padding-bottom: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 /* Probability distribution chart styling */
@@ -139,9 +141,9 @@ footer {
     color: var(--primary-color);
 }
 
-/* Make alerts more visible in dark theme */
+/* Make alerts with subtle shadows */
 .alert {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
 }
 
 .alert-warning {
@@ -166,35 +168,55 @@ footer {
     vertical-align: middle;
 }
 
-/* Make breadcrumbs more visible */
+/* Card styling for light theme */
+.card {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Make breadcrumbs more visible in light theme */
 .breadcrumb {
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: rgba(0, 0, 0, 0.03);
     padding: 0.75rem 1rem;
     border-radius: 0.25rem;
 }
 
-/* Improve code readability in dark theme */
+/* Improve code readability in light theme */
 code {
-    color: #FF9800;
-    background-color: rgba(255, 255, 255, 0.05);
+    color: #d63384;
+    background-color: #f8f9fa;
     padding: 0.2rem 0.4rem;
     border-radius: 0.2rem;
 }
 
-/* Custom scrollbar for dark theme */
+/* Custom scrollbar for light theme */
 ::-webkit-scrollbar {
     width: 10px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #1e1e1e;
+    background: #f1f1f1;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #3e3e3e;
+    background: #c1c1c1;
     border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+    background: #a8a8a8;
+}
+
+/* Updated bg-dark to bg-light for our components */
+.bg-dark {
+    background-color: #ffffff !important;
+}
+
+/* Audio visualizer container adjusted for light theme */
+.audio-visualizer {
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: rgba(240, 240, 240, 0.8);
+    margin-bottom: 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
 }

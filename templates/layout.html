@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Endangered Species Conservation - {% block title %}Home{% endblock %}</title>
-    <!-- Bootstrap CSS (Replit-themed) -->
-    <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <!-- Google Fonts -->
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg sticky-top navbar-dark bg-dark shadow-sm border-bottom border-success border-opacity-25">
+    <nav class="navbar navbar-expand-lg sticky-top navbar-light bg-white shadow-sm border-bottom border-success border-opacity-25">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
                 <i class="fas fa-paw text-success me-2"></i>
@@ -55,7 +55,7 @@
                         <a class="nav-link dropdown-toggle btn btn-outline-success btn-sm ms-lg-2 mt-2 mt-lg-0" href="#" id="analysisDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-upload me-1"></i> Analyze
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark border-success border-opacity-25" aria-labelledby="analysisDropdown">
+                        <ul class="dropdown-menu border-success border-opacity-25" aria-labelledby="analysisDropdown">
                             <li>
                                 <a class="dropdown-item" href="{{ url_for('index') }}#audio-analysis">
                                     <i class="fas fa-microphone me-2"></i> Audio Analysis
@@ -103,11 +103,11 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-dark text-light py-5 mt-5 border-top border-success border-opacity-25">
+    <footer class="bg-light py-5 mt-5 border-top border-success border-opacity-25">
         <div class="container">
             <div class="row g-4">
                 <div class="col-lg-4">
-                    <h5 class="fw-bold mb-3"><i class="fas fa-paw text-success me-2"></i> Endangered Species Conservation</h5>
+                    <h5 class="fw-bold mb-3 text-dark"><i class="fas fa-paw text-success me-2"></i> Endangered Species Conservation</h5>
                     <p class="text-muted mb-3">
                         Dedicated to protecting endangered wildlife through advanced detection technology and research support.
                     </p>
@@ -119,7 +119,7 @@
                     </div>
                 </div>
                 <div class="col-lg-4">
-                    <h5 class="fw-bold mb-3">Conservation Resources</h5>
+                    <h5 class="fw-bold mb-3 text-dark">Conservation Resources</h5>
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="https://www.worldwildlife.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>World Wildlife Fund</a></li>
                         <li class="mb-2"><a href="https://www.iucnredlist.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>IUCN Red List</a></li>
@@ -128,7 +128,7 @@
                     </ul>
                 </div>
                 <div class="col-lg-4">
-                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <h5 class="fw-bold mb-3 text-dark">Quick Links</h5>
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="{{ url_for('index') }}" class="text-decoration-none text-muted"><i class="fas fa-home me-2"></i>Home</a></li>
                         <li class="mb-2"><a href="{{ url_for('detection_history') }}" class="text-decoration-none text-muted"><i class="fas fa-history me-2"></i>Detection Log</a></li>
