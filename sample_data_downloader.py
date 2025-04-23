@@ -20,6 +20,10 @@ SAMPLE_DATA = {
             "https://example.com/amur_leopard1.jpg",
             "https://example.com/amur_leopard2.jpg",
         ],
+        "Animal": [
+            "https://example.com/animal1.jpg",
+            "https://example.com/animal2.jpg",
+        ],
         # Add more species here
     },
     "audio": {
@@ -30,6 +34,10 @@ SAMPLE_DATA = {
         "GrayWolf": [
             "https://example.com/wolf_howl1.mp3",
             "https://example.com/wolf_howl2.mp3",
+        ],
+        "Animal": [
+            "https://example.com/animal_sound1.mp3",
+            "https://example.com/animal_sound2.mp3",
         ],
         # Add more species here
     }

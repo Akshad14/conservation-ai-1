@@ -171,6 +171,7 @@ def predict_audio(audio_path):
             "SumatranOrangutan": "Critically Endangered",
             "DomesticCat": "Least Concern",
             "GrayWolf": "Least Concern",
+            "Animal": "Not Evaluated",
             "OtherAnimal": "Not Evaluated"
         }
         
@@ -178,7 +179,7 @@ def predict_audio(audio_path):
         result = {
             'species': species,
             'confidence': float(confidence),
-            'endangered': species not in ["DomesticCat", "GrayWolf", "OtherAnimal"],
+            'endangered': species not in ["DomesticCat", "GrayWolf", "Animal", "OtherAnimal"],
             'conservation_status': conservation_statuses.get(species, "Unknown"),
             'probability_distribution': probability_distribution
         }
