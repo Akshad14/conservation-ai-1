@@ -76,7 +76,7 @@
                 <div class="card-body">
                     <p class="text-muted">Filename: {{ filename }}</p>
                     <audio controls class="w-100">
-                        <source src="{{ url_for('static', filename='uploads/' + filename) }}" type="audio/mpeg">
+                        <source src="{{ url_for('uploaded_file', filename=filename) }}" type="audio/mpeg">
                         Your browser does not support the audio element.
                     </audio>
                 </div>
