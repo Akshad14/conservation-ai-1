@@ -25,9 +25,15 @@ def extract_audio_features(audio_path):
         # Load audio file - limit to first MAX_LENGTH seconds
         y, sr = librosa.load(audio_path, sr=SR, duration=MAX_LENGTH)
         
+        # Make sure audio is long enough
+        if len(y) < SR * 0.5:  # At least 0.5 second
+            logger.warning(f"Audio file {audio_path} too short, padding with zeros")
+            y = np.pad(y, (0, SR - len(y)), 'constant')
+        
         # Extract MFCCs (Mel-frequency cepstral coefficients)
         mfccs = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
         mfccs_mean = np.mean(mfccs, axis=1)
+        mfccs_var = np.var(mfccs, axis=1)
         
         # Extract spectral centroid
         spectral_centroid = librosa.feature.spectral_centroid(y=y, sr=sr)
@@ -37,11 +43,34 @@ def extract_audio_features(audio_path):
         zero_crossing_rate = librosa.feature.zero_crossing_rate(y)
         zero_crossing_rate_mean = np.mean(zero_crossing_rate)
         
-        # Simplified feature set for matching the trained model
+        # Extract spectral rolloff
+        spectral_rolloff = librosa.feature.spectral_rolloff(y=y, sr=sr)
+        spectral_rolloff_mean = np.mean(spectral_rolloff)
+        
+        # Extract chroma features
+        chroma = librosa.feature.chroma_stft(y=y, sr=sr)
+        chroma_mean = np.mean(chroma, axis=1)
+        
+        # Tempo and rhythm features
+        tempo, _ = librosa.beat.beat_track(y=y, sr=sr)
+        
+        # Create feature array with fixed dimensions
+        # Use scalar values for individual features to keep consistent shape
         features = np.concatenate([
-            mfccs_mean,
-            [spectral_centroid_mean, zero_crossing_rate_mean]
+            mfccs_mean,                      # 13 features
+            mfccs_var,                       # 13 features
+            np.array([float(spectral_centroid_mean)]),   # 1 feature
+            np.array([float(zero_crossing_rate_mean)]),  # 1 feature
+            np.array([float(spectral_rolloff_mean)]),    # 1 feature
+            np.array([float(tempo)]),                    # 1 feature
+            chroma_mean                      # 12 features
         ])
+        
+        # Ensure all values are float and not arrays
+        features = features.astype(np.float64)
+        
+        # Check for NaNs and replace with zeros
+        features = np.nan_to_num(features)
         
         return features
     
