@@ -204,13 +204,18 @@ def species_list():
     # If no species in DB, try to get some from the JSON data
     if not all_species:
         species_data = utils.load_species_data()
-        # Convert to a format similar to DB model
+        # Convert to a format similar to DB model with a dictionary
         all_species = []
         for name, details in species_data.items():
-            species = type('Species', (), {})()
-            species.name = name
-            species.conservation_status = details.get('conservation_status', 'Unknown')
-            species.scientific_name = details.get('scientific_name', 'Unknown')
+            # Create a dictionary that mimics the Species model attributes
+            species_obj = {
+                'name': name,
+                'conservation_status': details.get('conservation_status', 'Unknown'),
+                'scientific_name': details.get('scientific_name', 'Unknown')
+            }
+            # Using a SimpleNamespace object to allow attribute access like species.name
+            from types import SimpleNamespace
+            species = SimpleNamespace(**species_obj)
             all_species.append(species)
     
     return render_template('species_list.html', species_list=all_species)
