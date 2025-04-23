@@ -169,12 +169,51 @@ def upload_image():
 
 @app.route('/species/<species_name>')
 def species_info(species_name):
-    species_details = utils.get_species_info(species_name)
+    # First try to get species info from database
+    from models import Species
+    species_db = Species.query.filter_by(name=species_name).first()
+    
+    if species_db:
+        # Convert DB species to a format compatible with the template
+        species_details = {
+            "name": species_db.name,
+            "scientific_name": species_db.scientific_name,
+            "conservation_status": species_db.conservation_status,
+            "description": species_db.description,
+            "habitat": species_db.habitat,
+            "threats": species_db.threats.split(", ") if species_db.threats else [],
+            "population": "Unknown",  # Not stored in our database
+            "fun_facts": []  # Not stored in our database
+        }
+    else:
+        # Fallback to JSON data
+        species_details = utils.get_species_info(species_name)
+    
     if species_details:
         return render_template('species_info.html', species=species_details)
     else:
         flash('Species information not found', 'error')
         return redirect(url_for('index'))
+
+@app.route('/species')
+def species_list():
+    # Get all species from the database
+    from models import Species
+    all_species = Species.query.all()
+    
+    # If no species in DB, try to get some from the JSON data
+    if not all_species:
+        species_data = utils.load_species_data()
+        # Convert to a format similar to DB model
+        all_species = []
+        for name, details in species_data.items():
+            species = type('Species', (), {})()
+            species.name = name
+            species.conservation_status = details.get('conservation_status', 'Unknown')
+            species.scientific_name = details.get('scientific_name', 'Unknown')
+            all_species.append(species)
+    
+    return render_template('species_list.html', species_list=all_species)
 
 @app.errorhandler(404)
 def page_not_found(e):

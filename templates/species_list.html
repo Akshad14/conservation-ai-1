@@ -1,0 +1,86 @@
+{% extends 'layout.html' %}
+
+{% block title %}Endangered Species List{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Endangered Species List</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-paw me-2"></i>
+                        Endangered Species Database
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <p class="lead">
+                        Browse our database of endangered species information. Click on any species to learn more about its conservation status, habitat, threats, and more.
+                    </p>
+                    
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-3">
+                        {% for species in species_list %}
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-header bg-{{ 'danger' if species.conservation_status == 'Critically Endangered' else 'warning' if species.conservation_status == 'Endangered' else 'info' if species.conservation_status == 'Vulnerable' else 'success' if species.conservation_status == 'Least Concern' else 'secondary' }} 
+                                    {{ 'text-white' if species.conservation_status in ['Critically Endangered', 'Endangered'] else '' }}">
+                                    <h5 class="card-title mb-0">{{ species.name }}</h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-2"><em>{{ species.scientific_name }}</em></p>
+                                    <span class="badge bg-{{ 'danger' if species.conservation_status == 'Critically Endangered' else 'warning' if species.conservation_status == 'Endangered' else 'info' if species.conservation_status == 'Vulnerable' else 'success' if species.conservation_status == 'Least Concern' else 'secondary' }}">
+                                        {{ species.conservation_status }}
+                                    </span>
+                                    
+                                    <div class="mt-3 text-center">
+                                        <i class="fas fa-paw fa-4x mb-3 text-{{ 'danger' if species.conservation_status == 'Critically Endangered' else 'warning' if species.conservation_status == 'Endangered' else 'info' if species.conservation_status == 'Vulnerable' else 'success' if species.conservation_status == 'Least Concern' else 'secondary' }}"></i>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <a href="{{ url_for('species_info', species_name=species.name) }}" class="btn btn-primary w-100">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h2 class="h4 mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Upload Files for Detection
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <p>
+                        Our conservation platform uses advanced machine learning to analyze audio and image samples
+                        to detect endangered species. Help us by uploading your own recordings or images.
+                    </p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{{ url_for('index') }}#upload-section" class="btn btn-primary btn-lg">
+                            <i class="fas fa-file-upload me-2"></i>
+                            Upload Files
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
