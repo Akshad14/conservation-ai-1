@@ -1,17 +1,44 @@
-/* Custom styles for Wildlife Conservation Tool */
+/* Custom styles for Endangered Species Conservation Platform */
 
-/* Override Bootstrap dark theme colors as needed */
+/* Override Bootstrap dark theme colors and add custom variables */
 :root {
     --primary-color: #4CAF50;
     --secondary-color: #FF9800;
     --dark-green: #2E7D32;
     --light-green: #8BC34A;
+    --accent-color: #7048e8;
+    --danger-color: #e53935;
+    --dark-bg: #121212;
+    --card-bg: #1e1e1e;
+    --border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Main content padding */
+/* Base styles */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--dark-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
 main {
     padding-top: 2rem;
     padding-bottom: 3rem;
+    flex: 1;
+}
+
+/* Typography improvements */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, var(--primary-color), var(--light-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
 /* Card hover effects */

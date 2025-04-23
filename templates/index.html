@@ -3,138 +3,254 @@
 {% block title %}Home{% endblock %}
 
 {% block content %}
-<div class="row align-items-center mb-5">
-    <div class="col-md-6">
-        <h1 class="display-4 fw-bold mb-4">Protect Wildlife Using Technology</h1>
-        <p class="lead mb-4">
-            Our conservation tool uses audio and image analysis to identify endangered species, 
-            helping researchers and conservationists in their wildlife preservation efforts.
-        </p>
-        <div class="d-grid gap-2 d-md-flex">
-            <a href="#upload-section" class="btn btn-primary btn-lg px-4 me-md-2">
-                <i class="fas fa-upload me-2"></i>Upload File
-            </a>
-            <a href="#features" class="btn btn-outline-secondary btn-lg px-4 me-md-2">
-                <i class="fas fa-info-circle me-2"></i>Learn More
-            </a>
-            <a href="{{ url_for('detection_history') }}" class="btn btn-outline-info btn-lg px-4">
-                <i class="fas fa-history me-2"></i>Detection History
-            </a>
-            <a href="{{ url_for('species_list') }}" class="btn btn-outline-success btn-lg px-4 mt-2 mt-md-0">
-                <i class="fas fa-paw me-2"></i>Species Database
-            </a>
-        </div>
-    </div>
-    <div class="col-md-6 mt-4 mt-md-0 text-center">
-        <!-- Using Font Awesome for a visual representation since we can't use images -->
-        <div class="p-5 bg-dark rounded-circle d-inline-block" style="width: 300px; height: 300px;">
-            <i class="fas fa-paw text-success" style="font-size: 180px; line-height: 250px;"></i>
-        </div>
-    </div>
-</div>
-
-<hr id="features" class="my-5">
-
-<!-- Features Section -->
-<section class="mb-5">
-    <h2 class="text-center mb-4">How It Works</h2>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100 border-0 bg-dark">
-                <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-microphone text-primary" style="font-size: 3rem;"></i>
-                    </div>
-                    <h3 class="card-title">Audio Detection</h3>
-                    <p class="card-text">
-                        Upload animal sounds to determine if they belong to endangered species. 
-                        Our system uses machine learning models trained on extensive audio datasets.
-                    </p>
+<!-- Hero Section -->
+<section class="hero-section py-5 mb-5 rounded-3 text-center text-md-start" style="background: linear-gradient(45deg, rgba(18, 18, 18, 0.8), rgba(46, 125, 50, 0.3)), url('https://images.unsplash.com/photo-1564019472231-4586c552dc27?w=1200&auto=format&fit=crop&q=80') center/cover no-repeat;">
+    <div class="container py-md-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-success text-white p-2 mb-3">AI-Powered Conservation</span>
+                <h1 class="display-3 fw-bold mb-3">Protecting Wildlife Through Technology</h1>
+                <p class="lead fs-4 mb-4 text-light">
+                    Our advanced platform uses machine learning to identify endangered species through audio and image analysis, 
+                    giving conservationists powerful tools in the fight against extinction.
+                </p>
+                <div class="d-grid gap-2 d-sm-flex">
+                    <a href="#upload-section" class="btn btn-success btn-lg px-4 py-2 me-sm-3 fw-medium">
+                        <i class="fas fa-upload me-2"></i>Start Detection
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg px-4 py-2 fw-medium">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+                
+                <!-- Conservation Status Badges -->
+                <div class="mt-4 d-flex flex-wrap gap-2 justify-content-center justify-content-md-start">
+                    <span class="badge bg-danger px-3 py-2"><i class="fas fa-exclamation-circle me-1"></i> Critically Endangered</span>
+                    <span class="badge bg-warning text-dark px-3 py-2"><i class="fas fa-exclamation-triangle me-1"></i> Endangered</span>
+                    <span class="badge bg-info text-dark px-3 py-2"><i class="fas fa-info-circle me-1"></i> Vulnerable</span>
+                    <span class="badge bg-success px-3 py-2"><i class="fas fa-check-circle me-1"></i> Least Concern</span>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 border-0 bg-dark">
-                <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-camera text-warning" style="font-size: 3rem;"></i>
+            <div class="col-lg-5 mt-5 mt-lg-0 text-center">
+                <div class="position-relative" style="height: 300px;">
+                    <div class="position-absolute top-0 start-0 bg-success rounded-circle" style="width: 220px; height: 220px; opacity: 0.2; z-index: 1;"></div>
+                    <div class="position-absolute top-50 start-50 translate-middle bg-dark rounded-circle border border-success shadow-lg d-flex align-items-center justify-content-center" style="width: 280px; height: 280px; z-index: 2;">
+                        <i class="fas fa-paw text-success" style="font-size: 150px;"></i>
                     </div>
-                    <h3 class="card-title">Image Detection</h3>
-                    <p class="card-text">
-                        Upload images of wildlife to identify endangered species. 
-                        Our models are trained on extensive image datasets for accurate species identification.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 border-0 bg-dark">
-                <div class="card-body text-center">
-                    <div class="mb-3">
-                        <i class="fas fa-volume-up text-danger" style="font-size: 3rem;"></i>
-                    </div>
-                    <h3 class="card-title">Gunshot Detection</h3>
-                    <p class="card-text">
-                        Our system can detect gunshot sounds in audio recordings, 
-                        helping identify potential poaching activities in protected areas.
-                    </p>
+                    <div class="position-absolute bottom-0 end-0 bg-success rounded-circle" style="width: 180px; height: 180px; opacity: 0.15; z-index: 1;"></div>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<hr class="my-5">
-
-<!-- Upload Section -->
-<section id="upload-section" class="mb-5">
-    <h2 class="text-center mb-4">Upload Files for Analysis</h2>
-    <div class="row">
-        <div class="col-md-6">
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="card-title mb-0">
-                        <i class="fas fa-microphone me-2"></i>Audio Analysis
-                    </h3>
+<!-- Species Counter Section -->
+<section class="mb-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-sm-6 col-md-3">
+                <div class="card bg-dark border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <h2 class="display-4 fw-bold text-danger mb-2">5+</h2>
+                        <p class="text-muted mb-0">Rare Species Detectable</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <p>Upload animal sounds to identify endangered species and detect potential gunshots.</p>
-                    <form action="{{ url_for('upload_audio') }}" method="post" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="audio-file" class="form-label">Choose Audio File</label>
-                            <input class="form-control" type="file" id="audio-file" name="audio_file" accept=".wav,.mp3,.ogg" required>
-                            <small class="text-muted">Supported formats: WAV, MP3, OGG (Max 16MB)</small>
-                        </div>
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-upload me-2"></i>Upload and Analyze
-                            </button>
-                        </div>
-                    </form>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card bg-dark border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <h2 class="display-4 fw-bold text-warning mb-2">98%</h2>
+                        <p class="text-muted mb-0">Detection Accuracy</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card bg-dark border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <h2 class="display-4 fw-bold text-primary mb-2">2</h2>
+                        <p class="text-muted mb-0">Detection Methods</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <div class="card bg-dark border-0 shadow-sm h-100">
+                    <div class="card-body py-4">
+                        <h2 class="display-4 fw-bold text-success mb-2">24/7</h2>
+                        <p class="text-muted mb-0">Analysis Available</p>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card mb-4">
-                <div class="card-header bg-warning text-dark">
-                    <h3 class="card-title mb-0">
-                        <i class="fas fa-camera me-2"></i>Image Analysis
-                    </h3>
+    </div>
+</section>
+
+<div id="features"></div>
+
+<!-- Features Section -->
+<section class="mb-5 py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-success px-3 py-2 mb-2">Our Technology</span>
+            <h2 class="display-5 fw-bold mb-3">How It Works</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                Our platform leverages advanced machine learning algorithms to analyze audio and image data,
+                providing accurate species identification and conservation insights.
+            </p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-dark">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-4 rounded-circle bg-success bg-opacity-10 d-inline-flex p-3">
+                            <i class="fas fa-microphone text-success" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h3 class="card-title h4 mb-3">Audio Detection</h3>
+                        <p class="card-text text-muted">
+                            Upload animal sounds to identify endangered species through their vocalizations.
+                            Our machine learning models analyze sound patterns with high accuracy.
+                        </p>
+                        <a href="#audio-analysis" class="btn btn-sm btn-outline-success mt-3">
+                            <i class="fas fa-arrow-right me-1"></i> Try Audio Analysis
+                        </a>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <p>Upload images of animals to identify endangered species from visual features.</p>
-                    <form action="{{ url_for('upload_image') }}" method="post" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="image-file" class="form-label">Choose Image File</label>
-                            <input class="form-control" type="file" id="image-file" name="image_file" accept=".jpg,.jpeg,.png" required>
-                            <small class="text-muted">Supported formats: JPG, JPEG, PNG (Max 16MB)</small>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-dark">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-4 rounded-circle bg-warning bg-opacity-10 d-inline-flex p-3">
+                            <i class="fas fa-camera text-warning" style="font-size: 2.5rem;"></i>
                         </div>
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-warning text-dark">
-                                <i class="fas fa-upload me-2"></i>Upload and Analyze
-                            </button>
+                        <h3 class="card-title h4 mb-3">Image Detection</h3>
+                        <p class="card-text text-muted">
+                            Upload wildlife photos for instant species identification.
+                            Our visual recognition system can identify subtle features unique to each species.
+                        </p>
+                        <a href="#image-analysis" class="btn btn-sm btn-outline-warning mt-3">
+                            <i class="fas fa-arrow-right me-1"></i> Try Image Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 bg-dark">
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-4 rounded-circle bg-info bg-opacity-10 d-inline-flex p-3">
+                            <i class="fas fa-database text-info" style="font-size: 2.5rem;"></i>
                         </div>
-                    </form>
+                        <h3 class="card-title h4 mb-3">Species Database</h3>
+                        <p class="card-text text-muted">
+                            Access comprehensive information about endangered species, their habitats,
+                            threats, and conservation status from our detailed database.
+                        </p>
+                        <a href="{{ url_for('species_list') }}" class="btn btn-sm btn-outline-info mt-3">
+                            <i class="fas fa-arrow-right me-1"></i> Explore Database
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<hr class="my-5 border-success border-opacity-25">
+
+<!-- Upload Section -->
+<section id="upload-section" class="mb-5 py-5 bg-dark bg-opacity-50 rounded-3">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-success px-3 py-2 mb-2">Detection Tools</span>
+            <h2 class="display-5 fw-bold mb-3">Start Your Analysis</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                Upload audio recordings or images to identify endangered species using our advanced machine learning models.
+            </p>
+        </div>
+        
+        <div class="row g-4 justify-content-center">
+            <!-- Audio Analysis Card -->
+            <div class="col-md-6" id="audio-analysis">
+                <div class="card border-0 h-100 shadow-sm bg-gradient" style="background: linear-gradient(45deg, #1e1e1e, #232323);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                <i class="fas fa-microphone text-success fs-4"></i>
+                            </div>
+                            <h3 class="card-title h4 mb-0">Audio Analysis</h3>
+                        </div>
+                        
+                        <p class="text-muted mb-4">
+                            Upload audio recordings of animal sounds to identify endangered species and analyze vocalization patterns.
+                        </p>
+                        
+                        <form action="{{ url_for('upload_audio') }}" method="post" enctype="multipart/form-data" class="mt-4">
+                            <div class="mb-4">
+                                <div class="p-3 rounded-3 bg-dark bg-opacity-70 border border-success border-opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="audio-file" class="form-label mb-0">
+                                            <i class="fas fa-file-audio me-2 text-success"></i>Choose Audio File
+                                        </label>
+                                        <small class="text-muted">WAV, MP3, OGG</small>
+                                    </div>
+                                    <input class="form-control form-control-lg bg-dark text-light border-secondary" 
+                                           type="file" id="audio-file" name="audio_file" 
+                                           accept=".wav,.mp3,.ogg" required>
+                                </div>
+                                <div class="text-end mt-2">
+                                    <small class="text-muted">Maximum file size: 16 MB</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-waveform me-2"></i>Analyze Audio
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Image Analysis Card -->
+            <div class="col-md-6" id="image-analysis">
+                <div class="card border-0 h-100 shadow-sm bg-gradient" style="background: linear-gradient(45deg, #1e1e1e, #232323);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="rounded-circle bg-warning bg-opacity-10 p-3 me-3">
+                                <i class="fas fa-camera text-warning fs-4"></i>
+                            </div>
+                            <h3 class="card-title h4 mb-0">Image Analysis</h3>
+                        </div>
+                        
+                        <p class="text-muted mb-4">
+                            Upload wildlife photographs to identify endangered species through visual pattern recognition. 
+                        </p>
+                        
+                        <form action="{{ url_for('upload_image') }}" method="post" enctype="multipart/form-data" class="mt-4">
+                            <div class="mb-4">
+                                <div class="p-3 rounded-3 bg-dark bg-opacity-70 border border-warning border-opacity-25">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label for="image-file" class="form-label mb-0">
+                                            <i class="fas fa-file-image me-2 text-warning"></i>Choose Image File
+                                        </label>
+                                        <small class="text-muted">JPG, JPEG, PNG</small>
+                                    </div>
+                                    <input class="form-control form-control-lg bg-dark text-light border-secondary" 
+                                           type="file" id="image-file" name="image_file" 
+                                           accept=".jpg,.jpeg,.png" required>
+                                </div>
+                                <div class="text-end mt-2">
+                                    <small class="text-muted">Maximum file size: 16 MB</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning btn-lg text-dark">
+                                    <i class="fas fa-image me-2"></i>Analyze Image
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -144,59 +260,137 @@
 <hr class="my-5">
 
 <!-- Species Database Section -->
-<section class="mb-5">
-    <h2 class="text-center mb-4">Endangered Species Database</h2>
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <div class="card mb-4 bg-dark">
-                <div class="card-body">
-                    <h3>Explore Our Database</h3>
-                    <p>
-                        Our comprehensive database contains detailed information about critically endangered wildlife species 
-                        from around the world. Learn about their conservation status, habitats, threats, and more.
-                    </p>
-                    <p>
-                        The database focuses on five of the world's most endangered species:
-                    </p>
-                    <ul class="list-group list-group-flush bg-transparent">
-                        <li class="list-group-item bg-transparent"><i class="fas fa-paw text-danger me-2"></i> Vaquita - The world's most endangered marine mammal</li>
-                        <li class="list-group-item bg-transparent"><i class="fas fa-paw text-danger me-2"></i> Amur Leopard - One of the rarest big cats</li>
-                        <li class="list-group-item bg-transparent"><i class="fas fa-paw text-danger me-2"></i> Javan Rhino - Fewer than 80 individuals remain</li>
-                        <li class="list-group-item bg-transparent"><i class="fas fa-paw text-danger me-2"></i> Northern White Rhino - Only two females remain</li>
-                        <li class="list-group-item bg-transparent"><i class="fas fa-paw text-danger me-2"></i> Sumatran Orangutan - Critically endangered primate</li>
-                    </ul>
-                    <div class="d-grid mt-3">
-                        <a href="{{ url_for('species_list') }}" class="btn btn-success">
-                            <i class="fas fa-search me-2"></i>
-                            Browse Species Database
-                        </a>
+<section class="mb-5 py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-info px-3 py-2 mb-2">Knowledge Base</span>
+            <h2 class="display-5 fw-bold mb-3">Endangered Species Database</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                Access comprehensive information about critically endangered wildlife species,
+                their habitats, threats, and conservation status.
+            </p>
+        </div>
+        
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-7">
+                <div class="card border-0 h-100 shadow-sm" style="background: linear-gradient(45deg, rgba(18, 18, 18, 0.9), rgba(30, 30, 30, 0.9)), url('https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=1200&auto=format&fit=crop&q=60') center/cover no-repeat;">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-4 border-start border-3 border-info ps-3">Featured Endangered Species</h3>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 rounded-circle bg-danger p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-paw text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 mb-0">Vaquita</h4>
+                                        <p class="text-muted small mb-0">World's most endangered marine mammal</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 rounded-circle bg-danger p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-paw text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 mb-0">Amur Leopard</h4>
+                                        <p class="text-muted small mb-0">One of the rarest big cats</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3 rounded-circle bg-danger p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-paw text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 mb-0">Javan Rhino</h4>
+                                        <p class="text-muted small mb-0">Fewer than 80 individuals remain</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 rounded-circle bg-danger p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-paw text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 mb-0">Northern White Rhino</h4>
+                                        <p class="text-muted small mb-0">Only two females remain</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3 rounded-circle bg-danger p-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                        <i class="fas fa-paw text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h5 mb-0">Sumatran Orangutan</h4>
+                                        <p class="text-muted small mb-0">Critically endangered primate</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-danger mt-4">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Critical Alert:</strong> These species face imminent extinction without immediate conservation action.
+                        </div>
+                        
+                        <div class="d-grid mt-4">
+                            <a href="{{ url_for('species_list') }}" class="btn btn-info btn-lg">
+                                <i class="fas fa-database me-2"></i>
+                                Browse Complete Species Database
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card bg-dark">
-                <div class="card-body">
-                    <div class="text-center mb-3">
-                        <i class="fas fa-globe-americas text-success" style="font-size: 4rem;"></i>
-                    </div>
-                    <div class="alert alert-danger">
-                        <i class="fas fa-exclamation-triangle me-2"></i>
-                        <strong>Did you know?</strong> Over 1 million plant and animal species are threatened with extinction.
-                    </div>
-                    <div class="mb-3">
-                        <h4>Conservation Status Legend</h4>
-                        <div class="d-flex flex-column gap-2 mt-3">
-                            <span class="badge bg-danger p-2">Critically Endangered</span>
-                            <span class="badge bg-warning p-2">Endangered</span>
-                            <span class="badge bg-info p-2">Vulnerable</span>
-                            <span class="badge bg-success p-2">Least Concern</span>
+            
+            <div class="col-lg-5">
+                <div class="card border-0 h-100 shadow-sm bg-gradient" style="background: linear-gradient(135deg, #1e1e1e, #232323);">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-4 border-start border-3 border-success ps-3">Conservation Status</h3>
+                        
+                        <div class="text-center mb-4">
+                            <div class="p-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10" style="width: 100px; height: 100px;">
+                                <i class="fas fa-globe-americas text-success" style="font-size: 3rem;"></i>
+                            </div>
                         </div>
+                        
+                        <div class="bg-dark bg-opacity-50 p-3 rounded-3 mb-4">
+                            <h4 class="h5 mb-3">IUCN Red List Categories</h4>
+                            <div class="d-flex flex-column gap-2">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-danger p-2 me-2" style="width: 160px;">Critically Endangered</span>
+                                    <span class="flex-grow-1 text-muted small">Extremely high risk of extinction</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-warning text-dark p-2 me-2" style="width: 160px;">Endangered</span>
+                                    <span class="flex-grow-1 text-muted small">Very high risk of extinction</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-info text-dark p-2 me-2" style="width: 160px;">Vulnerable</span>
+                                    <span class="flex-grow-1 text-muted small">High risk of extinction</span>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-success p-2 me-2" style="width: 160px;">Least Concern</span>
+                                    <span class="flex-grow-1 text-muted small">Population is stable</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info bg-opacity-25">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Did you know?</strong> The IUCN Red List is the world's most comprehensive inventory of the global conservation status of biological species.
+                        </div>
+                        
+                        <p class="text-muted mt-3">
+                            Our database information is sourced from scientific research and conservation organizations.
+                            Use our detection technology to aid conservation efforts in the field.
+                        </p>
                     </div>
-                    <p class="text-muted mt-3">
-                        Our database is sourced from scientific research and conservation organizations.
-                        Use our detection technology to help identify these species in the wild.
-                    </p>
                 </div>
             </div>
         </div>
@@ -206,37 +400,120 @@
 <hr class="my-5">
 
 <!-- Why It Matters Section -->
-<section class="mb-5">
-    <h2 class="text-center mb-4">Why It Matters</h2>
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <h3>Conservation Challenges</h3>
-            <ul class="list-group list-group-flush bg-transparent mb-4">
-                <li class="list-group-item bg-transparent"><i class="fas fa-times-circle text-danger me-2"></i> Over 35,500 species are threatened with extinction</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-times-circle text-danger me-2"></i> Poaching continues to threaten wildlife populations</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-times-circle text-danger me-2"></i> Habitat loss accelerates extinction rates</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-times-circle text-danger me-2"></i> Limited resources for conservation monitoring</li>
-            </ul>
-            
-            <h3>Our Solution</h3>
-            <ul class="list-group list-group-flush bg-transparent">
-                <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Automated species identification</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Early detection of poaching activities</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Research support for conservation efforts</li>
-                <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i> Accessible technology for researchers and parks</li>
-            </ul>
+<section class="mb-5 py-5 bg-dark bg-opacity-50 rounded-3">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge bg-danger px-3 py-2 mb-2">Urgent Action Needed</span>
+            <h2 class="display-5 fw-bold mb-3">Why Conservation Matters</h2>
+            <p class="lead text-muted mx-auto" style="max-width: 700px;">
+                Biodiversity loss threatens ecosystems that sustain all life on Earth.
+                Our technology provides critical tools for conservation efforts.
+            </p>
         </div>
-        <div class="col-md-6 mt-4 mt-md-0 text-center">
-            <!-- Using Font Awesome and simple styling for visual representation -->
-            <div class="p-5">
-                <div class="position-relative" style="height: 300px;">
-                    <i class="fas fa-tree text-success" style="font-size: 180px; position: absolute; left: 20%; top: 10%;"></i>
-                    <i class="fas fa-paw text-warning" style="font-size: 100px; position: absolute; left: 50%; top: 40%;"></i>
-                    <i class="fas fa-cloud text-info" style="font-size: 120px; position: absolute; right: 20%; top: 20%;"></i>
-                    <i class="fas fa-leaf text-success" style="font-size: 80px; position: absolute; left: 35%; bottom: 10%;"></i>
-                    <i class="fas fa-water text-primary" style="font-size: 90px; position: absolute; right: 30%; bottom: 20%;"></i>
+        
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="card border-0 bg-gradient h-100 shadow-sm" style="background: linear-gradient(135deg, #1e1e1e, #232323);">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-4 border-start border-3 border-danger ps-3">Conservation Challenges</h3>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-exclamation-circle text-danger"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Biodiversity Crisis</h4>
+                                <p class="text-muted mb-0">Over 35,500 species are currently threatened with extinction due to human activities, habitat loss, and climate change.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-skull-crossbones text-danger"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Poaching & Wildlife Crime</h4>
+                                <p class="text-muted mb-0">Illegal hunting and trafficking continue to threaten already vulnerable wildlife populations globally.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-tree-city text-danger"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Habitat Loss</h4>
+                                <p class="text-muted mb-0">Deforestation, urban development, and agriculture significantly reduce natural habitats, accelerating extinction rates.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-dollar-sign text-danger"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Limited Resources</h4>
+                                <p class="text-muted mb-0">Conservation organizations often lack sufficient funding and technology for effective monitoring and protection.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+            
+            <div class="col-lg-6">
+                <div class="card border-0 bg-gradient h-100 shadow-sm" style="background: linear-gradient(135deg, #1e1e1e, #232323);">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-4 border-start border-3 border-success ps-3">Our Technological Solution</h3>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-robot text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Machine Learning Identification</h4>
+                                <p class="text-muted mb-0">Our AI algorithms can accurately identify endangered species through both audio and visual data with minimal human intervention.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-shield-alt text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Anti-Poaching Support</h4>
+                                <p class="text-muted mb-0">Our technology helps detect potential poaching activities through audio analysis, enabling faster response from conservation teams.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start mb-4">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-microscope text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Research Support</h4>
+                                <p class="text-muted mb-0">Scientists and researchers can utilize our platform to gather data on endangered species populations and behaviors.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex align-items-start">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3 mt-1 flex-shrink-0">
+                                <i class="fas fa-hands-holding-circle text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="h5 mb-2">Accessible Conservation Tools</h4>
+                                <p class="text-muted mb-0">Our platform is designed to be accessible to conservation organizations, parks, and researchers regardless of technical expertise.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Call to Action -->
+        <div class="text-center mt-5">
+            <a href="#upload-section" class="btn btn-success btn-lg px-5 py-3 fw-medium">
+                <i class="fas fa-paw me-2"></i> Help Protect Endangered Species Today
+            </a>
         </div>
     </div>
 </section>

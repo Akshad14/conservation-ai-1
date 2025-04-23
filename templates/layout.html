@@ -3,22 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wildlife Conservation Tool - {% block title %}Home{% endblock %}</title>
+    <title>Endangered Species Conservation - {% block title %}Home{% endblock %}</title>
     <!-- Bootstrap CSS (Replit-themed) -->
     <link rel="stylesheet" href="https://cdn.replit.com/agent/bootstrap-agent-dark-theme.min.css">
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <!-- Top Alert Banner -->
+    <div class="alert alert-danger text-center mb-0 rounded-0 py-2" role="alert">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="fas fa-leaf text-success me-2"></i>
-                Wildlife Conservation Tool
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Critical Alert:</strong> Over 1 million species are currently threatened with extinction
+            <a href="{{ url_for('species_list') }}" class="alert-link ms-2">View Endangered Species <i class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg sticky-top navbar-dark bg-dark shadow-sm border-bottom border-success border-opacity-25">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+                <i class="fas fa-paw text-success me-2"></i>
+                <span class="gradient-text">Endangered Species Conservation</span>
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -32,27 +43,28 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.path == '/detection_history' %}active{% endif %}" href="{{ url_for('detection_history') }}">
-                            <i class="fas fa-history me-1"></i> Detection History
+                            <i class="fas fa-history me-1"></i> Detection Log
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {% if request.path == '/species' %}active{% endif %}" href="{{ url_for('species_list') }}">
-                            <i class="fas fa-paw me-1"></i> Species Database
+                            <i class="fas fa-database me-1"></i> Species Database
                         </a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="analysisDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-upload me-1"></i> Upload & Analyze
+                        <a class="nav-link dropdown-toggle btn btn-outline-success btn-sm ms-lg-2 mt-2 mt-lg-0" href="#" id="analysisDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-upload me-1"></i> Analyze
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="analysisDropdown">
+                        <ul class="dropdown-menu dropdown-menu-dark border-success border-opacity-25" aria-labelledby="analysisDropdown">
                             <li>
-                                <a class="dropdown-item" href="{{ url_for('index') }}#upload-section">
-                                    <i class="fas fa-microphone me-1"></i> Audio Analysis
+                                <a class="dropdown-item" href="{{ url_for('index') }}#audio-analysis">
+                                    <i class="fas fa-microphone me-2"></i> Audio Analysis
                                 </a>
                             </li>
+                            <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item" href="{{ url_for('index') }}#upload-section">
-                                    <i class="fas fa-camera me-1"></i> Image Analysis
+                                <a class="dropdown-item" href="{{ url_for('index') }}#image-analysis">
+                                    <i class="fas fa-camera me-2"></i> Image Analysis
                                 </a>
                             </li>
                         </ul>
@@ -67,7 +79,16 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+                    <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                        {% if category == 'success' %}
+                            <i class="fas fa-check-circle me-2"></i>
+                        {% elif category == 'error' or category == 'danger' %}
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                        {% elif category == 'warning' %}
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle me-2"></i>
+                        {% endif %}
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -82,27 +103,50 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-dark text-light py-4 mt-5">
+    <footer class="bg-dark text-light py-5 mt-5 border-top border-success border-opacity-25">
         <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                    <h5><i class="fas fa-leaf text-success me-2"></i> Wildlife Conservation Tool</h5>
-                    <p class="text-muted">
-                        Helping identify and protect endangered species through technology
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-paw text-success me-2"></i> Endangered Species Conservation</h5>
+                    <p class="text-muted mb-3">
+                        Dedicated to protecting endangered wildlife through advanced detection technology and research support.
                     </p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-muted fs-5"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-muted fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-muted fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-muted fs-5"><i class="fab fa-github"></i></a>
+                    </div>
                 </div>
-                <div class="col-md-6 text-md-end">
-                    <h5>Important Links</h5>
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-3">Conservation Resources</h5>
                     <ul class="list-unstyled">
-                        <li><a href="https://www.worldwildlife.org/" target="_blank" class="text-decoration-none text-muted">World Wildlife Fund</a></li>
-                        <li><a href="https://www.iucnredlist.org/" target="_blank" class="text-decoration-none text-muted">IUCN Red List</a></li>
-                        <li><a href="https://www.endangered.org/" target="_blank" class="text-decoration-none text-muted">Endangered Species Coalition</a></li>
+                        <li class="mb-2"><a href="https://www.worldwildlife.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>World Wildlife Fund</a></li>
+                        <li class="mb-2"><a href="https://www.iucnredlist.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>IUCN Red List</a></li>
+                        <li class="mb-2"><a href="https://www.endangered.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>Endangered Species Coalition</a></li>
+                        <li class="mb-2"><a href="https://www.cites.org/" target="_blank" class="text-decoration-none text-muted"><i class="fas fa-external-link-alt me-2"></i>CITES</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{{ url_for('index') }}" class="text-decoration-none text-muted"><i class="fas fa-home me-2"></i>Home</a></li>
+                        <li class="mb-2"><a href="{{ url_for('detection_history') }}" class="text-decoration-none text-muted"><i class="fas fa-history me-2"></i>Detection Log</a></li>
+                        <li class="mb-2"><a href="{{ url_for('species_list') }}" class="text-decoration-none text-muted"><i class="fas fa-database me-2"></i>Species Database</a></li>
+                        <li class="mb-2"><a href="{{ url_for('index') }}#upload-section" class="text-decoration-none text-muted"><i class="fas fa-upload me-2"></i>Upload & Analyze</a></li>
                     </ul>
                 </div>
             </div>
-            <hr>
-            <div class="text-center text-muted">
-                <small>&copy; 2025 Wildlife Conservation Tool. All rights reserved.</small>
+            <hr class="mt-4 mb-4 border-success border-opacity-25">
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <small class="text-muted">&copy; 2025 Endangered Species Conservation. All rights reserved.</small>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                    <div class="badge bg-success text-white p-2 fw-normal">
+                        <i class="fas fa-leaf me-1"></i> Supporting Biodiversity Conservation
+                    </div>
+                </div>
             </div>
         </div>
     </footer>
