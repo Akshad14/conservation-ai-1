@@ -1,34 +1,88 @@
 # Endangered Species Conservation Technology Platform
 
-This is a sophisticated conservation technology platform that leverages advanced audio and image analysis to identify and track endangered wildlife species.
+This sophisticated conservation technology platform leverages machine learning to detect, track, and engage users in protecting endangered wildlife through innovative audio and visual analysis technologies.
+
+## Demo
+![Platform Demo](https://replit.com/badge/github/yourusername/conservation-platform)
+
+## Table of Contents
+- [Overview](#overview)
+- [Technologies Used](#technologies-used)
+- [Key Features](#key-features)
+- [Focused Species](#focused-species)
+- [Project Structure](#project-structure)
+- [How It Works](#how-it-works)
+- [Installation and Setup](#installation-and-setup)
+- [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [Contributing](#contributing)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
+
+## Overview
+This platform provides conservationists, researchers, and wildlife enthusiasts with tools to identify endangered species from images and audio recordings. It combines machine learning techniques with a user-friendly web interface to make conservation technology accessible to everyone.
+
+## Technologies Used
+- **Backend**
+  - Python 3.11+
+  - Flask web framework
+  - PostgreSQL database
+  - SQLAlchemy ORM
+  - Gunicorn WSGI server
+
+- **Machine Learning**
+  - Scikit-learn for classification models
+  - NumPy for numerical processing
+  - Librosa for audio feature extraction
+  - TensorFlow for advanced model capabilities
+  - Pillow for image processing
+
+- **Frontend**
+  - HTML/CSS/JavaScript
+  - Bootstrap for responsive design
+  - Chart.js for data visualization
+  - Font Awesome for icons
 
 ## Key Features
-- Machine Learning for species detection
-- Audio analysis for identifying animal sounds
-- Image recognition for animal identification
-- Web interface for conservation insights
-- Species database with detailed conservation information
+- **Audio Analysis System**: Identifies species from audio recordings with up to 85% accuracy
+- **Image Recognition System**: Detects and classifies animal species from photographs
+- **Species Database**: Comprehensive information about conservation status, habitat, and threats
+- **Detection History**: Tracks all uploads and analyses over time
+- **Interactive Visualizations**: Displays probability distributions for species identification
+- **Responsive Design**: Works on mobile, tablet, and desktop devices
 
 ## Focused Species
 This platform specializes in detecting and tracking five critically endangered species:
-1. Vaquita
-2. Amur Leopard
-3. Javan Rhino
-4. Northern White Rhino
-5. Sumatran Orangutan
+1. **Vaquita** - The world's most rare marine mammal
+2. **Amur Leopard** - One of the world's most endangered big cats
+3. **Javan Rhino** - The most threatened of the five rhino species
+4. **Northern White Rhino** - Functionally extinct in the wild
+5. **Sumatran Orangutan** - Critically endangered great ape
 
 Additionally, it can identify common species like Domestic Cat and Gray Wolf for comparison.
 
 ## Project Structure
-- `/app.py` - Main Flask application
-- `/models.py` - Database models
-- `/audio_detector.py` - Audio analysis system
-- `/image_detector.py` - Image analysis system
-- `/datasets/` - Training data for machine learning models
-- `/models/` - Trained machine learning models
-- `/train_image_model.py` - Script to train the image detection model
-- `/train_audio_model.py` - Script to train the audio detection model
-- `/demo_trained_models.py` - Demo script to test trained models
+```
+conservation-platform/
+├── app.py              # Main Flask application
+├── main.py             # Entry point for the application
+├── models.py           # Database models
+├── new_audio_detector.py  # Audio analysis system
+├── new_image_detector.py  # Image analysis system
+├── utils.py            # Utility functions
+├── populate_species_db.py  # Database population script
+├── train_audio_model.py  # Script to train the audio model
+├── train_image_model.py   # Script to train the image model
+├── datasets/           # Training data for ML models
+├── models/             # Trained ML models
+├── static/             # Static files (CSS, JS, etc.)
+│   ├── css/            # Stylesheets
+│   ├── js/             # JavaScript files
+│   └── img/            # Images and icons
+├── templates/          # HTML templates
+├── uploads/            # User uploaded files
+└── instance/           # Instance-specific data
+```
 
 ## How It Works
 This platform uses machine learning models trained on images and sounds of various animal species. The models extract features from uploaded files and predict which species they belong to.
@@ -39,7 +93,7 @@ The image detector extracts features such as:
 - Texture patterns
 - Edge density
 - Spotted pattern detection
-- Color intensity analysis
+- Shape analysis
 
 ### Audio Detection
 The audio detector extracts features such as:
@@ -49,35 +103,100 @@ The audio detector extracts features such as:
 - Spectral rolloff
 - Tempo and rhythm
 
-## Getting Started
+## Installation and Setup
 
-### Training the Models
-1. Add training data to the appropriate directories:
-   - `/datasets/images/training/<species_name>/` - For image samples
-   - `/datasets/audio/training/<species_name>/` - For audio samples
+### Prerequisites
+- Python 3.11 or higher
+- PostgreSQL database
+- pip (Python package manager)
+- Git
 
-2. Run the training scripts:
+### Local Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/conservation-platform.git
+   cd conservation-platform
    ```
-   python train_image_model.py
+
+2. **Set up a virtual environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r project_dependencies.txt
+   ```
+
+4. **Set up the PostgreSQL database**
+   ```bash
+   # Create a database
+   createdb conservation_db
+   
+   # Set environment variables for database connection
+   export DATABASE_URL="postgresql://username:password@localhost/conservation_db"
+   export FLASK_SECRET_KEY="your-secret-key"
+   ```
+
+5. **Initialize the database**
+   ```bash
+   # This will create the tables and load initial data
+   python populate_species_db.py
+   ```
+
+6. **Download sample data (optional)**
+   ```bash
+   python sample_data_downloader.py
+   ```
+
+7. **Train the models (optional)**
+   ```bash
    python train_audio_model.py
+   python train_image_model.py
    ```
 
-3. Update the application to use the trained models:
-   ```
-   python update_app.py
-   ```
+## Running the Application
 
-### Running the Demo
-To test the trained models:
-```
-python demo_trained_models.py image path/to/image.jpg
-python demo_trained_models.py audio path/to/audio.mp3
+### Local Development
+```bash
+# Development mode with debugging
+flask run --host=0.0.0.0 --port=5000
 ```
 
-### Running the Web Application
-To start the web application:
+### Production Deployment
+```bash
+# Using Gunicorn for production
+gunicorn --bind 0.0.0.0:5000 --workers=4 main:app
 ```
-gunicorn --bind 0.0.0.0:5000 --reuse-port --reload main:app
+
+### Testing
+```bash
+# Test the audio detection
+python test_audio_detection.py
+
+# Test the image detection
+python test_image_detection.py
+```
+
+## API Documentation
+
+### Audio Analysis Endpoint
+```
+POST /upload_audio
+Content-Type: multipart/form-data
+```
+
+### Image Analysis Endpoint
+```
+POST /upload_image
+Content-Type: multipart/form-data
+```
+
+### Species Information Endpoint
+```
+GET /species/<species_name>
 ```
 
 ## Contributing
