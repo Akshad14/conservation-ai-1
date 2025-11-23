@@ -1,3 +1,4 @@
+from dotenv import load_dotenv
 import os
 import logging
 from flask import Flask, render_template, request, jsonify, flash, redirect, url_for, send_from_directory
@@ -8,6 +9,8 @@ from werkzeug.utils import secure_filename
 import new_audio_detector as audio_detector
 import new_image_detector as image_detector
 import utils
+
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)

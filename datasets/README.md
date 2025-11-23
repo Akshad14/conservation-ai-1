@@ -46,9 +46,9 @@ datasets/
 
 After adding your training data, run the training scripts:
 
-```
-python train_image_model.py  # To train the image classification model
-python train_audio_model.py  # To train the audio classification model
+```bash
+python ../scripts/train_image_model.py  # To train the image classification model
+python ../scripts/train_audio_model.py  # To train the audio classification model
 ```
 
 The trained models will be saved in the `models/` directory and automatically used by the detection system.
