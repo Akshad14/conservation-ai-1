@@ -14,3 +14,5 @@ sqlalchemy==2.0.27
 tensorflow==2.15.0
 trafilatura==1.7.0
 werkzeug==3.0.1
+opencv-python==4.9.0.80
+ultralytics>=8.3.0

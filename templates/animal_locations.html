@@ -1,0 +1,204 @@
+{% extends 'layout.html' %}
+
+{% block title %}Animal Locations{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <span class="badge bg-success text-white px-3 py-2 mb-2">Mapped Detections</span>
+            <h1 class="display-5 fw-bold mb-2 text-success">Animal Detection Locations</h1>
+            <p class="lead text-dark mb-0">
+                Review saved live-camera detections and open their Google Maps locations.
+            </p>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <button type="button" class="btn btn-danger" id="enable-alarm-btn">
+                <i class="fas fa-bell me-2"></i>Enable Alarm
+            </button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="stop-alarm-btn">
+                <i class="fas fa-bell-slash me-2"></i>Stop Alarm
+            </button>
+            <a href="{{ url_for('live_camera') }}" class="btn btn-success">
+                <i class="fas fa-video me-2"></i>Open Live Camera
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div id="human-animal-alert" class="alert alert-danger d-none human-animal-alert" role="alert">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+            <div>
+                <div class="fw-bold mb-1">
+                    <i class="fas fa-triangle-exclamation me-2"></i>Human-Animal Proximity Alert
+                </div>
+                <div id="human-animal-alert-message">Animal is close to the nearest human.</div>
+                <div class="small mt-2" id="human-animal-alert-details">Alert threshold: {{ "%.0f"|format(alert_distance_m) }}m.</div>
+            </div>
+            <a href="{{ url_for('live_camera') }}" class="btn btn-light text-danger align-self-lg-center">
+                <i class="fas fa-video me-2"></i>Check Camera
+            </a>
+        </div>
+    </div>
+    <div id="human-animal-safe" class="alert alert-success" role="status">
+        <i class="fas fa-shield-alt me-2"></i>No active human-animal proximity alert from the live camera.
+    </div>
+</section>
+
+<section class="mb-5">
+    {% if sightings %}
+        <div class="row g-4">
+            {% for sighting in sightings %}
+            <div class="col-lg-6">
+                <div class="card h-100 border-1 border-success shadow-sm bg-white">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <h2 class="h5 mb-0">{{ sighting.species_detected }}</h2>
+                        <span class="badge bg-light text-success">{{ "%.1f"|format(sighting.confidence_score * 100) }}%</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="ratio ratio-16x9 mb-3 rounded overflow-hidden border">
+                            <iframe
+                                src="https://maps.google.com/maps?q={{ sighting.latitude }},{{ sighting.longitude }}&z=15&output=embed"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                title="Google map for {{ sighting.species_detected }} detection">
+                            </iframe>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Latitude</span>
+                            <strong>{{ "%.6f"|format(sighting.latitude) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span class="text-muted">Longitude</span>
+                            <strong>{{ "%.6f"|format(sighting.longitude) }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-muted">Detected</span>
+                            <strong>{{ sighting.detected_at.strftime('%Y-%m-%d %H:%M:%S') }}</strong>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a href="{{ sighting.google_maps_url }}" target="_blank" class="btn btn-outline-success w-100">
+                            <i class="fas fa-map-marker-alt me-2"></i>Open In Google Maps
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-1 border-info shadow-sm bg-white">
+            <div class="card-body text-center p-5">
+                <i class="fas fa-map-marker-alt text-info mb-3" style="font-size: 4rem;"></i>
+                <h2 class="h4 fw-bold mb-3">No Locations Saved Yet</h2>
+                <p class="text-muted mb-4">
+                    Open the live camera, enable location access, and detections above the confidence threshold will appear here.
+                </p>
+                <a href="{{ url_for('live_camera') }}" class="btn btn-success">
+                    <i class="fas fa-video me-2"></i>Start Live Detection
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const alertPanel = document.getElementById('human-animal-alert');
+    const safePanel = document.getElementById('human-animal-safe');
+    const alertMessage = document.getElementById('human-animal-alert-message');
+    const alertDetails = document.getElementById('human-animal-alert-details');
+    const enableAlarmButton = document.getElementById('enable-alarm-btn');
+    const stopAlarmButton = document.getElementById('stop-alarm-btn');
+    const alertSoundUrl = '{{ url_for("static", filename="sounds/alert-sound.mp3") }}';
+    let alertSound = null;
+    let alarmEnabled = false;
+    let lastAlarmAt = 0;
+
+    function setAlarmButton(enabled) {
+        enableAlarmButton.classList.toggle('btn-danger', !enabled);
+        enableAlarmButton.classList.toggle('btn-outline-danger', enabled);
+        enableAlarmButton.innerHTML = enabled
+            ? '<i class="fas fa-bell me-2"></i>Alarm Enabled'
+            : '<i class="fas fa-bell me-2"></i>Enable Alarm';
+        stopAlarmButton.classList.toggle('d-none', !enabled);
+    }
+
+    function ringAlarm() {
+        if (!alarmEnabled || !alertSound) {
+            return;
+        }
+
+        const nowMs = Date.now();
+        if (nowMs - lastAlarmAt < 3000) {
+            return;
+        }
+        lastAlarmAt = nowMs;
+
+        const sound = alertSound.cloneNode();
+        sound.volume = alertSound.volume;
+        sound.play().catch(function () {
+            alarmEnabled = false;
+            setAlarmButton(false);
+        });
+    }
+
+    async function enableAlarm() {
+        alertSound = alertSound || new Audio(alertSoundUrl);
+        alertSound.preload = 'auto';
+        alertSound.volume = 0.9;
+        alarmEnabled = true;
+        setAlarmButton(true);
+    }
+
+    function stopAlarm() {
+        alarmEnabled = false;
+        lastAlarmAt = 0;
+        if (alertSound) {
+            alertSound.pause();
+            alertSound.currentTime = 0;
+        }
+        setAlarmButton(false);
+    }
+
+    function updateAlert(proximityAlert) {
+        const isActive = Boolean(proximityAlert && proximityAlert.active);
+        alertPanel.classList.toggle('d-none', !isActive);
+        safePanel.classList.toggle('d-none', isActive);
+
+        if (!isActive) {
+            return;
+        }
+
+        const pair = proximityAlert.nearest_pair || {};
+        alertMessage.textContent = proximityAlert.message || 'Animal is close to the nearest human.';
+        alertDetails.textContent = pair.animal_species
+            ? `${pair.animal_species} | Distance: ${pair.separation_m}m | Humans: ${proximityAlert.human_count} | Animals: ${proximityAlert.animal_count}`
+            : '';
+        ringAlarm();
+    }
+
+    async function pollProximityAlert() {
+        try {
+            const response = await fetch('{{ url_for("live_camera_status") }}', {cache: 'no-store'});
+            if (!response.ok) {
+                return;
+            }
+            const detection = await response.json();
+            updateAlert(detection.proximity_alert);
+        } catch (error) {
+            // The location page can stay open while the camera stream starts.
+        }
+    }
+
+    enableAlarmButton.addEventListener('click', enableAlarm);
+    stopAlarmButton.addEventListener('click', stopAlarm);
+    setAlarmButton(false);
+    pollProximityAlert();
+    setInterval(pollProximityAlert, 1500);
+});
+</script>
+{% endblock %}

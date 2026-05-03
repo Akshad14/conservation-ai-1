@@ -1,0 +1,273 @@
+{% extends 'layout.html' %}
+
+{% block title %}Live Camera Detection{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div>
+            <span class="badge bg-success text-white px-3 py-2 mb-2">Live Detection</span>
+            <h1 class="display-5 fw-bold mb-2 text-success">Camera Species Detection</h1>
+            <p class="lead text-dark mb-0">
+                Monitor a connected camera and classify frames with the existing image detection model.
+            </p>
+        </div>
+        <a href="{{ url_for('index') }}#upload-section" class="btn btn-outline-success">
+            <i class="fas fa-upload me-2"></i>Upload Instead
+        </a>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-1 border-success shadow-sm bg-white">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0"><i class="fas fa-video me-2"></i>Live Feed</h2>
+                    <span class="badge bg-light text-success">Camera 0</span>
+                </div>
+                <div class="card-body p-3">
+                    <div class="live-camera-frame bg-dark rounded overflow-hidden">
+                        <img
+                            src="{{ url_for('live_camera_feed') }}"
+                            class="img-fluid w-100"
+                            alt="Live camera detection feed">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-1 border-info shadow-sm bg-white mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3 border-start border-3 border-info ps-3">Current Settings</h2>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Confidence threshold</span>
+                        <strong>{{ "%.0f"|format(confidence_threshold * 100) }}%</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Live detector</span>
+                        <strong>YOLO multi-object</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Frame sampling</span>
+                        <strong>Every {{ frame_skip }} frames</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Distance</span>
+                        <strong>Approximate estimate</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Distance accuracy</span>
+                        <strong>Quality score</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-top">
+                        <span class="text-muted">Human safety alert</span>
+                        <strong>{{ "%.0f"|format(alert_distance_m) }}m</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-1 border-success shadow-sm bg-white mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3 border-start border-3 border-success ps-3">Location Capture</h2>
+                    <div id="proximity-alert-panel" class="alert alert-danger d-none" role="alert">
+                        <div class="fw-bold mb-1">
+                            <i class="fas fa-triangle-exclamation me-2"></i>Human-Animal Proximity Alert
+                        </div>
+                        <div id="proximity-alert-message">Animal is close to a human.</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span id="location-status-icon" class="badge bg-secondary">Waiting</span>
+                        <span id="location-status" class="text-muted">Allow location access to save detected animal locations.</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-danger" id="enable-live-alarm-btn">
+                            <i class="fas fa-bell me-2"></i>Enable Alarm
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary d-none" id="stop-live-alarm-btn">
+                            <i class="fas fa-bell-slash me-2"></i>Stop Alarm
+                        </button>
+                        <button type="button" class="btn btn-success" id="enable-location-btn">
+                            <i class="fas fa-location-arrow me-2"></i>Enable Location
+                        </button>
+                        <a href="{{ url_for('animal_locations') }}" class="btn btn-outline-success">
+                            <i class="fas fa-map-marker-alt me-2"></i>View Saved Locations
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-warning mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                Live camera uses YOLO when installed to detect multiple people and common animals. Distance is estimated from bounding box size and camera field of view, so calibration improves accuracy.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const enableButton = document.getElementById('enable-location-btn');
+    const statusText = document.getElementById('location-status');
+    const statusIcon = document.getElementById('location-status-icon');
+    const proximityAlertPanel = document.getElementById('proximity-alert-panel');
+    const proximityAlertMessage = document.getElementById('proximity-alert-message');
+    const enableAlarmButton = document.getElementById('enable-live-alarm-btn');
+    const stopAlarmButton = document.getElementById('stop-live-alarm-btn');
+    const alertSoundUrl = '{{ url_for("static", filename="sounds/alert-sound.mp3") }}';
+    let currentPosition = null;
+    let alertSound = null;
+    let alarmEnabled = false;
+    let lastAlarmAt = 0;
+    const savedDetectionKeys = new Set();
+
+    function setStatus(label, message, className) {
+        statusIcon.textContent = label;
+        statusIcon.className = `badge ${className}`;
+        statusText.textContent = message;
+    }
+
+    function setAlarmButton(enabled) {
+        enableAlarmButton.classList.toggle('btn-danger', !enabled);
+        enableAlarmButton.classList.toggle('btn-outline-danger', enabled);
+        enableAlarmButton.innerHTML = enabled
+            ? '<i class="fas fa-bell me-2"></i>Alarm Enabled'
+            : '<i class="fas fa-bell me-2"></i>Enable Alarm';
+        stopAlarmButton.classList.toggle('d-none', !enabled);
+    }
+
+    function ringAlarm() {
+        if (!alarmEnabled || !alertSound) {
+            return;
+        }
+
+        const nowMs = Date.now();
+        if (nowMs - lastAlarmAt < 2500) {
+            return;
+        }
+        lastAlarmAt = nowMs;
+
+        const sound = alertSound.cloneNode();
+        sound.volume = alertSound.volume;
+        sound.play().catch(function () {
+            alarmEnabled = false;
+            setAlarmButton(false);
+        });
+    }
+
+    async function enableAlarm() {
+        alertSound = alertSound || new Audio(alertSoundUrl);
+        alertSound.preload = 'auto';
+        alertSound.volume = 0.9;
+        alarmEnabled = true;
+        setAlarmButton(true);
+    }
+
+    function stopAlarm() {
+        alarmEnabled = false;
+        lastAlarmAt = 0;
+        if (alertSound) {
+            alertSound.pause();
+            alertSound.currentTime = 0;
+        }
+        setAlarmButton(false);
+    }
+
+    function enableLocation() {
+        if (!navigator.geolocation) {
+            setStatus('Blocked', 'This browser does not support location capture.', 'bg-danger');
+            return;
+        }
+
+        setStatus('Requesting', 'Waiting for browser location permission.', 'bg-info text-dark');
+        navigator.geolocation.watchPosition(
+            function (position) {
+                currentPosition = position;
+                setStatus('Ready', 'Location is ready. Confident live detections will be saved.', 'bg-success');
+                enableButton.disabled = true;
+            },
+            function () {
+                setStatus('Blocked', 'Location permission was denied or unavailable.', 'bg-danger');
+            },
+            {
+                enableHighAccuracy: true,
+                maximumAge: 10000,
+                timeout: 10000
+            }
+        );
+    }
+
+    async function saveDetectionLocation(detection) {
+        if (!currentPosition || !detection.detected || !detection.timestamp) {
+            return;
+        }
+
+        const detectedItems = detection.detections && detection.detections.length
+            ? detection.detections
+            : [detection];
+
+        for (const item of detectedItems) {
+            if (item.species === 'Human') {
+                continue;
+            }
+            const bboxKey = item.bbox ? item.bbox.join(',') : 'frame';
+            const saveKey = `${detection.timestamp}:${item.species}:${bboxKey}`;
+            if (savedDetectionKeys.has(saveKey)) {
+                continue;
+            }
+            savedDetectionKeys.add(saveKey);
+
+            const payload = {
+                species: item.species,
+                confidence: item.confidence,
+                latitude: currentPosition.coords.latitude,
+                longitude: currentPosition.coords.longitude,
+                detected_at: detection.timestamp,
+                source: 'live_camera'
+            };
+
+            try {
+                const response = await fetch('{{ url_for("save_animal_location") }}', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    setStatus('Saved', `${item.species} location saved.`, 'bg-success');
+                }
+            } catch (error) {
+                setStatus('Error', 'Could not save the detected location.', 'bg-danger');
+            }
+        }
+    }
+
+    async function pollDetectionStatus() {
+        try {
+            const response = await fetch('{{ url_for("live_camera_status") }}', {cache: 'no-store'});
+            if (response.ok) {
+                const detection = await response.json();
+                const proximityAlert = detection.proximity_alert || {};
+                proximityAlertPanel.classList.toggle('d-none', !proximityAlert.active);
+                if (proximityAlert.active) {
+                    proximityAlertMessage.textContent = proximityAlert.message || 'Animal is close to a human.';
+                    ringAlarm();
+                }
+                await saveDetectionLocation(detection);
+            }
+        } catch (error) {
+            // Keep polling quietly; the stream may still be starting.
+        }
+    }
+
+    enableButton.addEventListener('click', enableLocation);
+    enableAlarmButton.addEventListener('click', enableAlarm);
+    stopAlarmButton.addEventListener('click', stopAlarm);
+    setAlarmButton(false);
+    setInterval(pollDetectionStatus, 2000);
+});
+</script>
+{% endblock %}

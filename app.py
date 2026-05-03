@@ -1,11 +1,13 @@
 from dotenv import load_dotenv
 import os
 import logging
-from flask import Flask, render_template, request, jsonify, flash, redirect, url_for, send_from_directory
+from datetime import datetime
+from flask import Flask, render_template, request, jsonify, flash, redirect, url_for, send_from_directory, Response
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import DeclarativeBase
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
+import live_camera_detection
 import new_audio_detector as audio_detector
 import new_image_detector as image_detector
 import utils
@@ -61,6 +63,108 @@ def detection_history():
     # Get the most recent 20 detections
     recent_uploads = Upload.query.order_by(Upload.uploaded_at.desc()).limit(20).all()
     return render_template('detection_history.html', uploads=recent_uploads)
+
+@app.route('/live_camera')
+def live_camera():
+    return render_template(
+        'live_camera.html',
+        confidence_threshold=live_camera_detection.CONFIDENCE_THRESHOLD,
+        frame_skip=live_camera_detection.FRAME_SKIP,
+        alert_distance_m=live_camera_detection.HUMAN_ANIMAL_ALERT_DISTANCE_METERS
+    )
+
+@app.route('/live_camera_feed')
+def live_camera_feed():
+    try:
+        return Response(
+            live_camera_detection.generate_camera_frames(),
+            mimetype='multipart/x-mixed-replace; boundary=frame'
+        )
+    except RuntimeError as e:
+        logger.error(f"Error starting live camera feed: {str(e)}")
+        return str(e), 503
+
+@app.route('/live_camera_status')
+def live_camera_status():
+    detection = live_camera_detection.get_latest_detection()
+    return jsonify(detection or {
+        'detected': False,
+        'species': None,
+        'confidence': 0,
+        'conservation_status': None,
+        'distance': None,
+        'distance_m': None,
+        'distance_accuracy_percent': 0,
+        'distance_quality': None,
+        'distance_method': None,
+        'detections': [],
+        'proximity_alert': {
+            'active': False,
+            'message': 'No live proximity alert yet.',
+            'threshold_m': live_camera_detection.HUMAN_ANIMAL_ALERT_DISTANCE_METERS,
+            'nearest_pair': None,
+            'human_count': 0,
+            'animal_count': 0,
+        },
+        'detector_loading': False,
+        'timestamp': None
+    })
+
+@app.route('/animal_locations')
+def animal_locations():
+    from models import AnimalSighting
+    sightings = AnimalSighting.query.order_by(AnimalSighting.detected_at.desc()).limit(50).all()
+    return render_template(
+        'animal_locations.html',
+        sightings=sightings,
+        alert_distance_m=live_camera_detection.HUMAN_ANIMAL_ALERT_DISTANCE_METERS
+    )
+
+@app.route('/animal_locations', methods=['POST'])
+def save_animal_location():
+    data = request.get_json(silent=True) or {}
+    species = data.get('species')
+    confidence = data.get('confidence')
+    latitude = data.get('latitude')
+    longitude = data.get('longitude')
+    detected_at = data.get('detected_at')
+
+    if not species or confidence is None or latitude is None or longitude is None:
+        return jsonify({'error': 'species, confidence, latitude, and longitude are required'}), 400
+
+    try:
+        latitude = float(latitude)
+        longitude = float(longitude)
+        confidence = float(confidence)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'confidence, latitude, and longitude must be numbers'}), 400
+
+    parsed_detected_at = None
+    if detected_at:
+        try:
+            parsed_detected_at = datetime.fromisoformat(detected_at.replace('Z', '+00:00')).replace(tzinfo=None)
+        except ValueError:
+            parsed_detected_at = None
+
+    google_maps_url = f"https://www.google.com/maps?q={latitude},{longitude}"
+
+    from models import AnimalSighting
+    sighting = AnimalSighting(
+        species_detected=species,
+        confidence_score=confidence,
+        latitude=latitude,
+        longitude=longitude,
+        google_maps_url=google_maps_url,
+        source=data.get('source', 'live_camera'),
+        detected_at=parsed_detected_at or datetime.utcnow()
+    )
+    db.session.add(sighting)
+    db.session.commit()
+
+    return jsonify({
+        'id': sighting.id,
+        'google_maps_url': sighting.google_maps_url
+    }), 201
 
 def allowed_audio_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_AUDIO_EXTENSIONS
@@ -230,22 +334,15 @@ def species_list():
     from models import Species
     all_species = Species.query.all()
     
-    # If no species in DB, try to get some from the JSON data
-    if not all_species:
-        species_data = utils.load_species_data()
-        # Convert to a format similar to DB model with a dictionary
-        all_species = []
-        for name, details in species_data.items():
-            # Create a dictionary that mimics the Species model attributes
-            species_obj = {
-                'name': name,
-                'conservation_status': details.get('conservation_status', 'Unknown'),
-                'scientific_name': details.get('scientific_name', 'Unknown')
-            }
-            # Using a SimpleNamespace object to allow attribute access like species.name
-            from types import SimpleNamespace
-            species = SimpleNamespace(**species_obj)
-            all_species.append(species)
+    # Merge DB rows with curated JSON species and available training classes.
+    species_by_name = {
+        species.name.lower(): species
+        for species in all_species
+    }
+    for species in utils.get_species_catalog():
+        species_by_name.setdefault(species.name.lower(), species)
+
+    all_species = sorted(species_by_name.values(), key=lambda species: species.name)
     
     return render_template('species_list.html', species_list=all_species)
 

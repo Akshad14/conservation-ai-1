@@ -134,6 +134,29 @@ footer {
     margin-bottom: 1.5rem;
 }
 
+.live-camera-frame {
+    aspect-ratio: 16 / 9;
+}
+
+.live-camera-frame img {
+    display: block;
+    min-height: 320px;
+    object-fit: contain;
+}
+
+.human-animal-alert {
+    animation: alertPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes alertPulse {
+    from {
+        box-shadow: 0 0 0 rgba(220, 53, 69, 0.25);
+    }
+    to {
+        box-shadow: 0 0 24px rgba(220, 53, 69, 0.55);
+    }
+}
+
 /* Custom spinner for loading states */
 .spinner-conservation {
     width: 3rem;

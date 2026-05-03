@@ -30,3 +30,13 @@ class Species(db.Model):
     threats = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class AnimalSighting(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    species_detected = db.Column(db.String(255), nullable=False)
+    confidence_score = db.Column(db.Float, nullable=False)
+    latitude = db.Column(db.Float, nullable=False)
+    longitude = db.Column(db.Float, nullable=False)
+    google_maps_url = db.Column(db.String(500), nullable=False)
+    source = db.Column(db.String(50), default='live_camera')
+    detected_at = db.Column(db.DateTime, default=datetime.utcnow)

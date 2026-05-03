@@ -148,6 +148,8 @@ def analyze_image(image_path):
         conservation_statuses = {
             "Vaquita": "Critically Endangered",
             "AmurLeopard": "Critically Endangered",
+            "Tiger": "Endangered",
+            "Dog": "Least Concern",
             "JavanRhino": "Critically Endangered",
             "NorthernWhiteRhino": "Critically Endangered",
             "SumatranOrangutan": "Critically Endangered",
@@ -170,7 +172,7 @@ def analyze_image(image_path):
         filename = os.path.basename(image_path).lower()
         
         # Check for strong indicators in the filename
-        if (("leopard" in filename or "spotted" in filename) and 
+        if (("leopard" in filename or "spotted" in filename) and
             species != "AmurLeopard" and 
             probability_distribution.get("AmurLeopard", 0) > 0.15):
             

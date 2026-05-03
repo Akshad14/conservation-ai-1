@@ -3,8 +3,9 @@ import numpy as np
 import pickle
 import logging
 from PIL import Image
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import LabelEncoder
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import LabelEncoder, StandardScaler
 from sklearn.model_selection import train_test_split
 
 # Configure logging
@@ -144,15 +145,27 @@ def train_image_model(dataset_dir):
     y_encoded = label_encoder.fit_transform(y)
     
     # Split into train/test
-    X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=0.2, random_state=42)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y_encoded,
+        test_size=0.2,
+        random_state=42,
+        stratify=y_encoded
+    )
     
     # Create and train the model
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
+    model = make_pipeline(
+        StandardScaler(),
+        KNeighborsClassifier(n_neighbors=3, weights='distance')
+    )
     model.fit(X_train, y_train)
     
     # Evaluate the model
     accuracy = model.score(X_test, y_test)
     logger.info(f"Model accuracy: {accuracy:.4f}")
+
+    # Fit the deployed model on all available samples after validation.
+    model.fit(X, y_encoded)
     
     # Save the model and label encoder
     with open(IMAGE_MODEL_PATH, 'wb') as f:
@@ -197,6 +210,8 @@ def predict_image(img_path):
         conservation_statuses = {
             "Vaquita": "Critically Endangered",
             "AmurLeopard": "Critically Endangered",
+            "Tiger": "Endangered",
+            "Dog": "Least Concern",
             "JavanRhino": "Critically Endangered",
             "NorthernWhiteRhino": "Critically Endangered",
             "SumatranOrangutan": "Critically Endangered",

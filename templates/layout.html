@@ -47,6 +47,16 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/live_camera' %}active{% endif %}" href="{{ url_for('live_camera') }}">
+                            <i class="fas fa-video me-1"></i> Live Camera
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/animal_locations' %}active{% endif %}" href="{{ url_for('animal_locations') }}">
+                            <i class="fas fa-map-marker-alt me-1"></i> Locations
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {% if request.path == '/species' %}active{% endif %}" href="{{ url_for('species_list') }}">
                             <i class="fas fa-database me-1"></i> Species Database
                         </a>
@@ -65,6 +75,12 @@
                             <li>
                                 <a class="dropdown-item" href="{{ url_for('index') }}#image-analysis">
                                     <i class="fas fa-camera me-2"></i> Image Analysis
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ url_for('live_camera') }}">
+                                    <i class="fas fa-video me-2"></i> Live Camera
                                 </a>
                             </li>
                         </ul>
@@ -132,6 +148,8 @@
                     <ul class="list-unstyled">
                         <li class="mb-2"><a href="{{ url_for('index') }}" class="text-decoration-none text-muted"><i class="fas fa-home me-2"></i>Home</a></li>
                         <li class="mb-2"><a href="{{ url_for('detection_history') }}" class="text-decoration-none text-muted"><i class="fas fa-history me-2"></i>Detection Log</a></li>
+                        <li class="mb-2"><a href="{{ url_for('live_camera') }}" class="text-decoration-none text-muted"><i class="fas fa-video me-2"></i>Live Camera</a></li>
+                        <li class="mb-2"><a href="{{ url_for('animal_locations') }}" class="text-decoration-none text-muted"><i class="fas fa-map-marker-alt me-2"></i>Animal Locations</a></li>
                         <li class="mb-2"><a href="{{ url_for('species_list') }}" class="text-decoration-none text-muted"><i class="fas fa-database me-2"></i>Species Database</a></li>
                         <li class="mb-2"><a href="{{ url_for('index') }}#upload-section" class="text-decoration-none text-muted"><i class="fas fa-upload me-2"></i>Upload & Analyze</a></li>
                     </ul>
