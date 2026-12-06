@@ -1,0 +1,563 @@
+CONSERVATION AI - PROJECT DETAILS
+=================================
+
+Project Name:
+Endangered Species Conservation Technology Platform
+
+Repository Folder:
+conservation-ai
+
+Purpose:
+This project is a Flask-based web application that helps detect and document
+endangered animals using image analysis, audio analysis, and live camera object
+detection. It is designed for conservation awareness, wildlife monitoring, and
+basic species identification experiments.
+
+
+1. PROJECT OVERVIEW
+-------------------
+The application allows users to:
+
+- Upload animal images and detect the likely species.
+- Upload animal audio recordings and detect the likely species.
+- View confidence scores and probability distributions.
+- Browse species information and conservation status.
+- View recent detection history.
+- Use a live camera feed to detect animals and humans in real time.
+- Estimate approximate animal distance from the camera.
+- Trigger a human-animal proximity alert when an animal is near a person.
+- Save animal sighting locations with latitude and longitude.
+
+The project combines traditional machine learning models, YOLOv8 object
+detection, OpenCV video processing, and a Flask web interface.
+
+
+2. MAIN TECHNOLOGIES
+--------------------
+Backend:
+- Python 3.11+
+- Flask
+- Flask-SQLAlchemy
+- SQLAlchemy
+- Flask-Login
+- Gunicorn
+- python-dotenv
+
+Machine Learning and Computer Vision:
+- scikit-learn
+- NumPy
+- Pillow
+- Librosa
+- OpenCV
+- Ultralytics YOLOv8
+- TensorFlow listed as a dependency
+
+Database:
+- Configured through DATABASE_URL
+- README mentions PostgreSQL for production/setup
+- The local project also has an instance folder for development data
+
+Frontend:
+- HTML templates using Jinja2
+- Bootstrap-style layout
+- Custom CSS
+- JavaScript files for upload and UI behavior
+- Chart.js-style probability visualizations referenced by the README
+
+
+3. IMPORTANT PROJECT FILES
+--------------------------
+app.py
+Main Flask application. It defines the web routes, upload handling, database
+setup, live camera routes, species pages, detection history, and animal
+location saving.
+
+main.py
+Simple application entry point. It imports the Flask app and runs it.
+
+models.py
+Database models:
+- User: optional user account model.
+- Upload: stores uploaded file detection records.
+- Species: stores species information.
+- AnimalSighting: stores live/location-based animal sightings.
+
+new_image_detector.py
+Image classification module. It loads a trained image classifier and label
+encoder from the models folder, extracts image features, predicts species, and
+returns confidence/probability data.
+
+new_audio_detector.py
+Audio classification module. It loads a trained audio classifier and label
+encoder from the models folder, extracts audio features using Librosa, predicts
+species, and returns confidence/probability data.
+
+live_camera_detection.py
+Live webcam detection pipeline. It captures frames, runs YOLO object detection,
+optionally refines detected animal crops with the project image classifier,
+estimates distance, overlays results on the camera feed, and builds
+human-animal proximity alerts.
+
+yolo_live_detector.py
+YOLOv8 wrapper. It loads the YOLO model lazily, warms it up, filters target
+classes, and returns detections with bounding boxes and confidence scores.
+
+utils.py
+Utility functions for species data loading, species name normalization,
+conservation status checks, confidence formatting, and catalog generation.
+
+requirements.txt
+Pinned Python dependencies for pip installation.
+
+pyproject.toml
+Modern Python project metadata and dependencies.
+
+README.md
+Main documentation file. It contains project overview, setup instructions,
+features, routes, troubleshooting, and contribution notes.
+
+
+4. PROJECT FOLDERS
+------------------
+datasets/
+Training data folder. It contains audio and image training data arranged by
+species/class.
+
+models/
+Trained machine learning model files:
+- audio_classifier_model.pkl
+- audio_label_encoder.pkl
+- image_classifier_model.pkl
+- image_label_encoder.pkl
+
+scripts/
+Utility and training scripts:
+- train_audio_model.py
+- train_image_model.py
+- populate_species_db.py
+- sample_data_downloader.py
+
+templates/
+Jinja2 HTML pages:
+- layout.html
+- index.html
+- audio_analysis.html
+- image_analysis.html
+- live_camera.html
+- animal_locations.html
+- species_info.html
+- species_list.html
+- detection_history.html
+- 404.html
+- 500.html
+
+static/
+Frontend assets:
+- static/css/custom.css
+- static/js/main.js
+- static/js/audio_processing.js
+- static/js/image_processing.js
+- static/data/endangered_species.json
+- static/data/rare_endangered_species.json
+- static/sounds/alert-sound.mp3
+
+uploads/
+Stores files uploaded by users for analysis.
+
+tests/
+Basic detector test scripts:
+- test_audio_detection.py
+- test_image_detection.py
+
+instance/
+Instance-specific app data, commonly used by Flask for local database files.
+
+
+5. SPECIES AND CLASSES
+----------------------
+The project focuses on endangered and conservation-relevant species.
+
+Important endangered species/classes include:
+- Vaquita
+- Amur Leopard
+- Javan Rhino
+- Northern White Rhino
+- Sumatran Orangutan
+- Tiger
+
+Common/comparison classes include:
+- Cat
+- Domestic Cat
+- Dog
+- Gray Wolf
+- Human
+- Animal
+
+The image training folders currently include classes such as:
+- AmurLeopard
+- Cat
+- Dog
+- GrayWolf
+- Human
+- JavanRhino
+- NorthernWhiteRhino
+- SumatranOrangutan
+- Tiger
+- Vaquita
+
+
+6. IMAGE DETECTION WORKFLOW
+---------------------------
+File:
+new_image_detector.py
+
+Basic process:
+1. User uploads an image through the web form.
+2. Flask saves the image in uploads/.
+3. new_image_detector.py loads the trained model from models/.
+4. The image is opened with Pillow and converted to RGB.
+5. The image is resized to 224x224 if needed.
+6. Feature extraction is performed.
+7. The trained classifier predicts the species.
+8. The app displays species, confidence, conservation status, and probability
+   distribution.
+9. The result is saved in the Upload database table.
+
+Image features include:
+- RGB mean values.
+- RGB standard deviation values.
+- RGB histograms.
+- Spotted pattern intensity.
+- Orange/tan color intensity.
+- Gray color intensity.
+- Blue background intensity.
+- Edge/texture density.
+
+
+7. AUDIO DETECTION WORKFLOW
+---------------------------
+File:
+new_audio_detector.py
+
+Basic process:
+1. User uploads an audio file through the web form.
+2. Flask saves the audio file in uploads/.
+3. new_audio_detector.py loads the trained model from models/.
+4. Librosa loads the first few seconds of audio.
+5. Audio features are extracted.
+6. The trained classifier predicts the species.
+7. The app displays species, confidence, conservation status, and probability
+   distribution.
+8. The result is saved in the Upload database table.
+
+Audio features include:
+- MFCC mean values.
+- MFCC variance values.
+- Spectral centroid.
+- Zero crossing rate.
+- Spectral rolloff.
+- Tempo.
+- Chroma features.
+
+
+8. LIVE CAMERA DETECTION WORKFLOW
+---------------------------------
+Files:
+- live_camera_detection.py
+- yolo_live_detector.py
+
+Basic process:
+1. User opens the live camera page.
+2. Flask returns the live camera template.
+3. Browser requests /live_camera_feed.
+4. OpenCV opens the webcam.
+5. Frames are captured from the camera.
+6. YOLOv8 detects people and animals.
+7. Animal detections can be refined using the project image classifier.
+8. The system estimates distance using bounding box width and camera field of
+   view.
+9. Detection information is drawn directly on the video frame.
+10. Flask streams annotated JPEG frames to the browser.
+11. /live_camera_status returns latest detection data as JSON.
+
+Live camera features:
+- YOLOv8 object detection.
+- Human detection.
+- Animal detection.
+- Species refinement for selected YOLO classes.
+- Approximate distance estimation.
+- Detection stabilization using recent frame history.
+- Endangered species highlighting.
+- Human-animal proximity alert.
+- Alert sound asset available in static/sounds/.
+
+Important live camera settings:
+- CAMERA_INDEX = 0
+- CAMERA_WIDTH = 640
+- CAMERA_HEIGHT = 480
+- CAMERA_FPS = 24
+- FRAME_SKIP = 6
+- OBJECT_DETECTION_CONFIDENCE_THRESHOLD = 0.55
+- HUMAN_ANIMAL_ALERT_DISTANCE_METERS = 20.0
+
+
+9. HUMAN-ANIMAL PROXIMITY ALERT
+-------------------------------
+The live camera system separates detections into humans and animals.
+
+If both are present:
+1. It estimates distance from the camera for each detection.
+2. It estimates lateral separation using bounding box center and camera FOV.
+3. It calculates approximate separation between the nearest human and animal.
+4. If separation is 20 meters or less, an alert becomes active.
+
+The alert contains:
+- active true/false
+- alert message
+- threshold distance
+- nearest animal species
+- human confidence
+- animal confidence
+- separation distance
+- bounding boxes
+
+
+10. DATABASE MODELS
+-------------------
+User:
+- id
+- username
+- email
+- password_hash
+- created_at
+- uploads relationship
+
+Upload:
+- id
+- user_id
+- filename
+- file_type
+- uploaded_at
+- detection_result
+- species_detected
+- confidence_score
+
+Species:
+- id
+- name
+- scientific_name
+- conservation_status
+- description
+- habitat
+- threats
+- created_at
+- updated_at
+
+AnimalSighting:
+- id
+- species_detected
+- confidence_score
+- latitude
+- longitude
+- google_maps_url
+- source
+- detected_at
+
+
+11. WEB ROUTES
+--------------
+GET /
+Home page.
+
+POST /upload_audio
+Uploads and analyzes an audio file.
+
+POST /upload_image
+Uploads and analyzes an image file.
+
+GET /detection_history
+Shows recent upload/detection records.
+
+GET /live_camera
+Shows live camera page.
+
+GET /live_camera_feed
+Streams annotated webcam frames.
+
+GET /live_camera_status
+Returns latest live camera detection as JSON.
+
+GET /animal_locations
+Shows recent saved animal sightings.
+
+POST /animal_locations
+Saves a species location using latitude and longitude.
+
+GET /species
+Shows species catalog/list.
+
+GET /species/<species_name>
+Shows details for one species.
+
+GET /uploads/<filename>
+Serves uploaded files.
+
+404 and 500 error handlers:
+Render custom error templates.
+
+
+12. FILE UPLOAD RULES
+---------------------
+Maximum upload size:
+- 16 MB
+
+Allowed audio formats:
+- .wav
+- .mp3
+- .ogg
+
+Allowed image formats:
+- .jpg
+- .jpeg
+- .png
+
+Uploaded filenames are secured using Werkzeug secure_filename().
+
+
+13. MODEL FILES
+---------------
+The project expects these trained models:
+
+Audio:
+- models/audio_classifier_model.pkl
+- models/audio_label_encoder.pkl
+
+Image:
+- models/image_classifier_model.pkl
+- models/image_label_encoder.pkl
+
+YOLO live detection:
+- yolov8s.pt is present in the project root.
+- yolov8n.pt is also present in the project root.
+- yolo_live_detector.py uses YOLO_LIVE_MODEL environment variable if set.
+- Default YOLO model path is yolov8s.pt.
+
+
+14. TRAINING SCRIPTS
+--------------------
+scripts/train_image_model.py
+Trains the image classifier from datasets/images/training/.
+
+scripts/train_audio_model.py
+Trains the audio classifier from datasets/audio/training/.
+
+scripts/populate_species_db.py
+Populates the database with species information.
+
+scripts/sample_data_downloader.py
+Downloads sample data when configured.
+
+
+15. SETUP SUMMARY
+-----------------
+Typical setup steps:
+
+1. Create and activate a virtual environment.
+2. Install dependencies:
+   pip install -r requirements.txt
+
+3. Create a .env file with required environment variables.
+   Important variables:
+   - DATABASE_URL
+   - SESSION_SECRET
+
+4. Initialize or populate the database:
+   python scripts/populate_species_db.py
+
+5. Run the app:
+   python main.py
+
+6. Open the browser:
+   http://127.0.0.1:8000
+
+
+16. TESTING
+-----------
+Available test scripts:
+
+python tests/test_image_detection.py
+python tests/test_audio_detection.py
+
+These are basic detector checks. The project does not appear to contain a
+large automated unit test suite yet.
+
+
+17. IMPORTANT NOTES
+-------------------
+- PROJECT_IMPLEMENTATION_DETAILS.md was referenced by the IDE, but it was not
+  present in the repository when this text file was created.
+- README.md contains some encoding issues in its tree diagram and emoji text,
+  but the project code is still readable.
+- The classifiers are traditional feature-based models, not deep CNN models.
+- YOLOv8 is used for live object detection, while the custom image classifier
+  is used for uploaded images and optional live crop refinement.
+- Distance estimation is approximate and should be calibrated before real-world
+  conservation use.
+- Human-animal proximity alerts are approximate and should not be treated as a
+  safety-certified system.
+- The app depends on a valid DATABASE_URL. If it is missing or invalid, Flask
+  database initialization can fail.
+
+
+18. SHORT PROJECT DESCRIPTION FOR REPORTS
+-----------------------------------------
+Conservation AI is a Flask-based endangered species detection platform. It
+supports image upload analysis, audio upload analysis, live webcam detection,
+species information browsing, detection history tracking, and animal location
+logging. The system uses scikit-learn models for custom audio/image
+classification and YOLOv8 with OpenCV for real-time live camera detection. It
+highlights conservation status, identifies endangered species, estimates camera
+distance, and warns when animals appear close to humans.
+
+
+19. QUICK COMMANDS
+------------------
+Install dependencies:
+pip install -r requirements.txt
+
+Run the application:
+python main.py
+
+Train image model:
+python scripts/train_image_model.py
+
+Train audio model:
+python scripts/train_audio_model.py
+
+Populate species database:
+python scripts/populate_species_db.py
+
+Run image test:
+python tests/test_image_detection.py
+
+Run audio test:
+python tests/test_audio_detection.py
+
+
+20. BEST FILES TO READ FIRST
+----------------------------
+For understanding the complete project, read in this order:
+
+1. PROJECT_DETAILS.txt
+2. README.md
+3. app.py
+4. models.py
+5. new_image_detector.py
+6. new_audio_detector.py
+7. live_camera_detection.py
+8. yolo_live_detector.py
+9. utils.py
+10. templates/live_camera.html
+11. templates/index.html
+
+End of project details.

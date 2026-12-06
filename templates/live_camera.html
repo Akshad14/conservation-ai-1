@@ -24,12 +24,35 @@
             <div class="card border-1 border-success shadow-sm bg-white">
                 <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                     <h2 class="h5 mb-0"><i class="fas fa-video me-2"></i>Live Feed</h2>
-                    <span class="badge bg-light text-success">Camera 0</span>
+                    <span class="badge bg-light text-success" id="active-camera-badge">
+                        {{ camera_options[0].label if camera_options else 'Laptop Camera' }}
+                    </span>
                 </div>
                 <div class="card-body p-3">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                        <label for="camera-source-select" class="form-label fw-semibold mb-md-0">
+                            <i class="fas fa-camera me-2 text-success"></i>Camera Source
+                        </label>
+                        <div class="input-group live-camera-source-control">
+                            <select class="form-select" id="camera-source-select" aria-label="Camera source">
+                                {% for camera in camera_options %}
+                                    <option value="{{ camera.index }}" {% if camera.index == selected_camera_index %}selected{% endif %}>
+                                        {{ camera.label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" class="btn btn-outline-success" id="refresh-camera-sources-btn">
+                                <i class="fas fa-rotate me-1"></i>Scan
+                            </button>
+                        </div>
+                    </div>
+                    <div class="small text-muted mb-3" id="camera-scan-status">
+                        Select Laptop Camera or Web Camera, then the live feed will open that camera.
+                    </div>
                     <div class="live-camera-frame bg-dark rounded overflow-hidden">
                         <img
-                            src="{{ url_for('live_camera_feed') }}"
+                            id="live-camera-feed"
+                            src="{{ url_for('live_camera_feed', camera=selected_camera_index) }}"
                             class="img-fluid w-100"
                             alt="Live camera detection feed">
                     </div>
@@ -117,6 +140,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const proximityAlertMessage = document.getElementById('proximity-alert-message');
     const enableAlarmButton = document.getElementById('enable-live-alarm-btn');
     const stopAlarmButton = document.getElementById('stop-live-alarm-btn');
+    const cameraSelect = document.getElementById('camera-source-select');
+    const cameraBadge = document.getElementById('active-camera-badge');
+    const cameraFeed = document.getElementById('live-camera-feed');
+    const refreshCameraButton = document.getElementById('refresh-camera-sources-btn');
+    const cameraScanStatus = document.getElementById('camera-scan-status');
+    const liveCameraFeedBaseUrl = '{{ url_for("live_camera_feed") }}';
     const alertSoundUrl = '{{ url_for("static", filename="sounds/alert-sound.mp3") }}';
     let currentPosition = null;
     let alertSound = null;
@@ -137,6 +166,56 @@ document.addEventListener('DOMContentLoaded', function () {
             ? '<i class="fas fa-bell me-2"></i>Alarm Enabled'
             : '<i class="fas fa-bell me-2"></i>Enable Alarm';
         stopAlarmButton.classList.toggle('d-none', !enabled);
+    }
+
+    function getSelectedCameraLabel() {
+        const selectedOption = cameraSelect.options[cameraSelect.selectedIndex];
+        return selectedOption ? selectedOption.textContent.trim() : 'Camera';
+    }
+
+    function updateCameraFeed() {
+        const cameraIndex = cameraSelect.value || '0';
+        const streamUrl = new URL(liveCameraFeedBaseUrl, window.location.origin);
+        streamUrl.searchParams.set('camera', cameraIndex);
+        streamUrl.searchParams.set('t', Date.now().toString());
+        cameraFeed.src = streamUrl.toString();
+        cameraBadge.textContent = getSelectedCameraLabel();
+    }
+
+    function renderCameraOptions(cameras) {
+        const currentValue = cameraSelect.value;
+        cameraSelect.innerHTML = '';
+
+        cameras.forEach(function (camera) {
+            const option = document.createElement('option');
+            option.value = camera.index;
+            option.textContent = camera.label;
+            cameraSelect.appendChild(option);
+        });
+
+        if (cameras.some(function (camera) { return String(camera.index) === currentValue; })) {
+            cameraSelect.value = currentValue;
+        }
+        updateCameraFeed();
+    }
+
+    async function refreshCameraSources() {
+        refreshCameraButton.disabled = true;
+        cameraScanStatus.textContent = 'Refreshing camera list...';
+        try {
+            const response = await fetch('{{ url_for("live_camera_sources") }}', {cache: 'no-store'});
+            if (response.ok) {
+                const data = await response.json();
+                if (Array.isArray(data.cameras) && data.cameras.length) {
+                    renderCameraOptions(data.cameras);
+                    cameraScanStatus.textContent = 'Camera list refreshed. Select a source to switch the feed.';
+                }
+            }
+        } catch (error) {
+            cameraScanStatus.textContent = 'Could not refresh cameras. Try selecting Laptop Camera or Web Camera manually.';
+        } finally {
+            refreshCameraButton.disabled = false;
+        }
     }
 
     function ringAlarm() {
@@ -186,7 +265,13 @@ document.addEventListener('DOMContentLoaded', function () {
         navigator.geolocation.watchPosition(
             function (position) {
                 currentPosition = position;
-                setStatus('Ready', 'Location is ready. Confident live detections will be saved.', 'bg-success');
+                const accuracyMeters = Number.isFinite(position.coords.accuracy)
+                    ? Math.round(position.coords.accuracy)
+                    : null;
+                const accuracyText = accuracyMeters
+                    ? ` Device location ready within about ${accuracyMeters}m.`
+                    : ' Device location ready.';
+                setStatus('Ready', `${accuracyText} Live detections will use this camera location.`, 'bg-success');
                 enableButton.disabled = true;
             },
             function () {
@@ -194,8 +279,8 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             {
                 enableHighAccuracy: true,
-                maximumAge: 10000,
-                timeout: 10000
+                maximumAge: 0,
+                timeout: 15000
             }
         );
     }
@@ -226,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 latitude: currentPosition.coords.latitude,
                 longitude: currentPosition.coords.longitude,
                 detected_at: detection.timestamp,
-                source: 'live_camera'
+                source: 'live_camera_device_location'
             };
 
             try {
@@ -237,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
 
                 if (response.ok) {
-                    setStatus('Saved', `${item.species} location saved.`, 'bg-success');
+                    setStatus('Saved', `${item.species} saved at the camera/device location.`, 'bg-success');
                 }
             } catch (error) {
                 setStatus('Error', 'Could not save the detected location.', 'bg-danger');
@@ -266,6 +351,8 @@ document.addEventListener('DOMContentLoaded', function () {
     enableButton.addEventListener('click', enableLocation);
     enableAlarmButton.addEventListener('click', enableAlarm);
     stopAlarmButton.addEventListener('click', stopAlarm);
+    cameraSelect.addEventListener('change', updateCameraFeed);
+    refreshCameraButton.addEventListener('click', refreshCameraSources);
     setAlarmButton(false);
     setInterval(pollDetectionStatus, 2000);
 });

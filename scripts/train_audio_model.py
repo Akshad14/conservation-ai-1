@@ -3,6 +3,7 @@ import numpy as np
 import pickle
 import logging
 import librosa
+import scipy.signal
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.preprocessing import LabelEncoder
 from sklearn.model_selection import train_test_split
@@ -18,9 +19,17 @@ AUDIO_LABEL_ENCODER_PATH = os.path.join(MODEL_DIR, "audio_label_encoder.pkl")
 SR = 22050  # Sample rate
 MAX_LENGTH = 5  # Max audio length in seconds to analyze
 
+
+def patch_scipy_for_librosa():
+    """Keep Librosa 0.10 beat tracking working with SciPy versions without signal.hann."""
+    if not hasattr(scipy.signal, "hann") and hasattr(scipy.signal, "windows"):
+        scipy.signal.hann = scipy.signal.windows.hann
+
 def extract_audio_features(audio_path):
     """Extract audio features using librosa"""
     try:
+        patch_scipy_for_librosa()
+
         # Load audio file - limit to first MAX_LENGTH seconds
         y, sr = librosa.load(audio_path, sr=SR, duration=MAX_LENGTH)
         

@@ -1,10 +1,15 @@
 import logging
+import os
 import threading
+import utils
 
 logger = logging.getLogger(__name__)
 
-MODEL_PATH = "yolov8n.pt"
-CONFIDENCE_THRESHOLD = 0.35
+MODEL_PATH = os.getenv("YOLO_LIVE_MODEL", "yolov8s.pt")
+CONFIDENCE_THRESHOLD = 0.55
+INFERENCE_IMAGE_SIZE = 640
+IOU_THRESHOLD = 0.45
+MAX_DETECTIONS = 12
 TARGET_CLASSES = {
     "person": "Human",
     "cat": "Cat",
@@ -17,11 +22,20 @@ TARGET_CLASSES = {
     "bear": "Bear",
     "zebra": "Zebra",
     "giraffe": "Giraffe",
+    # Only used when YOLO_LIVE_MODEL points to a custom model that has this class.
+    "tiger": "Tiger"
 }
+for species in utils.load_all_species_data().values():
+    species_name = species.get("name")
+    if species_name:
+        TARGET_CLASSES[species_name] = species_name
+        TARGET_CLASSES[species_name.replace(" ", "")] = species_name
+        TARGET_CLASSES[species_name.lower()] = species_name
 
 _model = None
 _load_error = None
 _loading = False
+_target_class_ids = None
 _model_lock = threading.Lock()
 
 
@@ -53,6 +67,7 @@ def get_model(block=True):
             from ultralytics import YOLO
 
             _model = YOLO(MODEL_PATH)
+            _warmup_model(_model)
             logger.info("YOLO object detector loaded successfully")
             return _model
         except Exception as exc:
@@ -86,6 +101,45 @@ def get_load_error():
     return _load_error
 
 
+def _get_target_class_ids(model):
+    """Return YOLO class ids for the labels this app cares about."""
+    global _target_class_ids
+
+    if _target_class_ids is not None:
+        return _target_class_ids
+
+    names = getattr(model, "names", {}) or {}
+    if isinstance(names, list):
+        names = dict(enumerate(names))
+    _target_class_ids = [
+        class_id
+        for class_id, label in names.items()
+        if label in TARGET_CLASSES
+    ]
+    if not _target_class_ids:
+        logger.warning("No matching target classes found in YOLO model: %s", names)
+    return _target_class_ids
+
+
+def _warmup_model(model):
+    """Run one tiny prediction so the first real camera detection is faster."""
+    try:
+        import numpy as np
+
+        warmup_frame = np.zeros((INFERENCE_IMAGE_SIZE, INFERENCE_IMAGE_SIZE, 3), dtype=np.uint8)
+        model.predict(
+            warmup_frame,
+            conf=CONFIDENCE_THRESHOLD,
+            imgsz=INFERENCE_IMAGE_SIZE,
+            classes=_get_target_class_ids(model),
+            iou=IOU_THRESHOLD,
+            max_det=MAX_DETECTIONS,
+            verbose=False,
+        )
+    except Exception as exc:
+        logger.debug("YOLO warmup skipped: %s", exc)
+
+
 def detect_objects(frame, confidence_threshold=CONFIDENCE_THRESHOLD, block=True):
     """Detect multiple animals/people in one frame with YOLO."""
     model = get_model(block=block)
@@ -94,7 +148,15 @@ def detect_objects(frame, confidence_threshold=CONFIDENCE_THRESHOLD, block=True)
             start_background_load()
         return []
 
-    results = model.predict(frame, conf=confidence_threshold, verbose=False)
+    results = model.predict(
+        frame,
+        conf=confidence_threshold,
+        imgsz=INFERENCE_IMAGE_SIZE,
+        classes=_get_target_class_ids(model),
+        iou=IOU_THRESHOLD,
+        max_det=MAX_DETECTIONS,
+        verbose=False,
+    )
     detections = []
 
     for result in results:
@@ -102,12 +164,14 @@ def detect_objects(frame, confidence_threshold=CONFIDENCE_THRESHOLD, block=True)
         for box in result.boxes:
             class_id = int(box.cls[0])
             raw_label = names.get(class_id, str(class_id))
-            if raw_label not in TARGET_CLASSES:
+            species = TARGET_CLASSES.get(raw_label)
+            if species is None:
+                species = TARGET_CLASSES.get(utils.normalize_species_name(raw_label))
+            if species is None:
                 continue
 
             x1, y1, x2, y2 = [int(value) for value in box.xyxy[0].tolist()]
             confidence = float(box.conf[0])
-            species = TARGET_CLASSES[raw_label]
 
             detections.append({
                 "species": species,

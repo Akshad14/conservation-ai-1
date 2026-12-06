@@ -77,7 +77,25 @@ COMPACT_NAME_MAP = {
     "GrayWolf": "Gray Wolf",
     "JavanRhino": "Javan Rhino",
     "NorthernWhiteRhino": "Northern White Rhino",
-    "SumatranOrangutan": "Sumatran Orangutan"
+    "SumatranOrangutan": "Sumatran Orangutan",
+    "MalayanTiger": "Malayan Tiger",
+    "AsianElephant": "Asian Elephant",
+    "SumatranElephant": "Sumatran Elephant",
+    "MountainGorilla": "Mountain Gorilla",
+    "CrossRiverGorilla": "Cross River Gorilla",
+    "EasternLowlandGorilla": "Eastern Lowland Gorilla",
+    "BlueWhale": "Blue Whale",
+    "NorthernRightWhale": "Northern Right Whale",
+    "BlackRhino": "Black Rhino",
+    "SumatranRhino": "Sumatran Rhino",
+    "GiantPanda": "Giant Panda",
+    "HawksbillTurtle": "Hawksbill Turtle",
+    "BorneanOrangutan": "Bornean Orangutan"
+}
+ENDANGERED_STATUSES = {
+    "Critically Endangered",
+    "Endangered",
+    "Vulnerable",
 }
 
 def load_species_data():
@@ -115,6 +133,20 @@ def display_species_name(name):
         return COMPACT_NAME_MAP[name]
     return re.sub(r'(?<!^)(?=[A-Z])', ' ', name).replace('_', ' ').strip()
 
+def normalize_species_name(name):
+    """Normalize model labels, folder names, and JSON names to one display form."""
+    if not name:
+        return None
+    cleaned = str(name).replace('-', ' ').replace('_', ' ').strip()
+    compact_key = cleaned.replace(' ', '')
+    if compact_key in COMPACT_NAME_MAP:
+        return COMPACT_NAME_MAP[compact_key]
+    return display_species_name(compact_key)
+
+def is_endangered_status(status):
+    """Return True for species statuses that should trigger conservation emphasis."""
+    return status in ENDANGERED_STATUSES
+
 def get_training_species_names():
     """Return species/class names available in the image training dataset."""
     if not os.path.isdir(IMAGE_TRAINING_DIR):
@@ -151,7 +183,7 @@ def get_species_catalog():
 def get_species_info(species_name):
     """Get detailed information about a species"""
     species_data = load_all_species_data()
-    display_name = display_species_name(species_name)
+    display_name = normalize_species_name(species_name) or display_species_name(species_name)
     
     # Try to find the species by exact name match
     if species_name in species_data:
@@ -162,6 +194,11 @@ def get_species_info(species_name):
     # Try case-insensitive match
     for name, info in species_data.items():
         if name.lower() == species_name.lower() or name.lower() == display_name.lower():
+            return info
+
+    compact_display = display_species_name(str(species_name).replace(" ", ""))
+    for name, info in species_data.items():
+        if name.lower() == compact_display.lower():
             return info
     
     # If not found, return generic information based on the species name
@@ -185,6 +222,23 @@ def get_species_info(species_name):
             "Conservation efforts can help protect these species for future generations"
         ]
     }
+
+def get_live_detectable_endangered_species():
+    """Return endangered catalog species the bundled live classifier can name today."""
+    supported_model_labels = {
+        "AmurLeopard",
+        "JavanRhino",
+        "NorthernWhiteRhino",
+        "SumatranOrangutan",
+        "Tiger",
+        "Vaquita",
+    }
+    detectable = []
+    for model_label in supported_model_labels:
+        info = get_species_info(model_label)
+        if is_endangered_status(info.get("conservation_status")):
+            detectable.append(info)
+    return sorted(detectable, key=lambda item: item["name"])
 
 def format_confidence(confidence):
     """Format confidence score as a percentage"""

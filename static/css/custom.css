@@ -144,6 +144,10 @@ footer {
     object-fit: contain;
 }
 
+.live-camera-source-control {
+    max-width: 360px;
+}
+
 .human-animal-alert {
     animation: alertPulse 1s ease-in-out infinite alternate;
 }

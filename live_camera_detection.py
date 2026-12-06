@@ -2,28 +2,40 @@ import cv2
 import math
 import numpy as np
 import os
+import tempfile
+from collections import deque
 from datetime import datetime
 from new_image_detector import analyze_image, initialize_detector
 import yolo_live_detector
+import utils
 
-# Camera index (0 is default USB camera)
+# Camera index (0 is usually the laptop/default camera; 1+ are often external webcams)
 CAMERA_INDEX = 0
-FRAME_SKIP = 12  # Process fewer frames so camera preview stays responsive
+MAX_CAMERA_INDEX = 5
+DEFAULT_CAMERA_OPTION_COUNT = 2
+FRAME_SKIP = 6  # Process fewer frames so camera preview stays responsive
 CONFIDENCE_THRESHOLD = 0.7  # Adjust as needed
-OBJECT_DETECTION_CONFIDENCE_THRESHOLD = 0.35
-CUSTOM_SPECIES_CONFIDENCE_THRESHOLD = 0.60
+OBJECT_DETECTION_CONFIDENCE_THRESHOLD = 0.55
+CUSTOM_SPECIES_CONFIDENCE_THRESHOLD = 0.82
 HUMAN_ANIMAL_ALERT_DISTANCE_METERS = 20.0
 USE_OBJECT_DETECTOR = True
 USE_IMAGE_CLASSIFIER_FALLBACK = False
-ENABLE_SPECIES_REFINEMENT = False
+ENABLE_SPECIES_REFINEMENT = True
 PRINT_EVERY_FRAME = True  # Helpful while testing live camera behavior
 CAMERA_WIDTH = 640
 CAMERA_HEIGHT = 480
 CAMERA_FPS = 24
+FIRST_DETECTION_FRAME = 2
+TIGER_CLASSIFIER_MIN_CONFIDENCE = 0.72
+TIGER_VISUAL_MIN_PROBABILITY = 0.55
+TIGER_VISUAL_MIN_SCORE = 0.55
+TEMPORAL_HISTORY_SIZE = 5
+TEMPORAL_MIN_SCORE = 1.20
 
 # Approximate animal size in pixels for 20m (needs calibration)
 MIN_ANIMAL_SIZE = 50  # Placeholder, adjust after testing
 LATEST_DETECTION = None
+RECENT_TOP_DETECTIONS = deque(maxlen=TEMPORAL_HISTORY_SIZE)
 CAMERA_HORIZONTAL_FOV_DEGREES = 60
 DEFAULT_OBJECT_WIDTH_METERS = 0.45
 SPECIES_WIDTH_METERS = {
@@ -72,7 +84,29 @@ YOLO_LABELS_TO_REFINE = {
     'bear',
     'zebra',
     'giraffe',
+    'tiger'
 }
+REFINEMENT_COMPATIBLE_SPECIES = {
+    'cat': {'Cat', 'DomesticCat', 'Tiger', 'AmurLeopard'},
+    'dog': {'Dog', 'GrayWolf'},
+    'bear': {'Bear'},
+    'cow': {'Cow', 'JavanRhino', 'NorthernWhiteRhino'},
+    'horse': {'Horse', 'JavanRhino', 'NorthernWhiteRhino'},
+    'elephant': {'Elephant'},
+    'zebra': {'Zebra'},
+    'giraffe': {'Giraffe'},
+    'sheep': {'Sheep'},
+    'bird': {'Bird'},
+    'tiger': {'Tiger'},
+}
+
+
+def is_species_refinement_compatible(raw_label, crop_species):
+    """Only allow crop classification to refine plausible YOLO broad classes."""
+    if not crop_species:
+        return False
+    compatible_species = REFINEMENT_COMPATIBLE_SPECIES.get(raw_label, set())
+    return crop_species in compatible_species
 
 
 def is_human_detection(detection):
@@ -171,6 +205,20 @@ def build_human_animal_alert(frame, detections):
         },
         'human_count': len(humans),
         'animal_count': len(animals),
+    }
+
+
+def enrich_detection_with_species_details(detection):
+    """Attach catalog metadata so live results can show conservation context."""
+    species_info = utils.get_species_info(detection.get('species'))
+    conservation_status = species_info.get('conservation_status', 'Unknown')
+    return {
+        **detection,
+        'species': species_info.get('name', detection.get('species')),
+        'scientific_name': species_info.get('scientific_name', 'Unknown'),
+        'conservation_status': conservation_status,
+        'endangered': utils.is_endangered_status(conservation_status),
+        'species_details_url': f"/species/{species_info.get('name', detection.get('species'))}",
     }
 
 
@@ -284,6 +332,85 @@ def crop_bbox(frame, bbox, padding_ratio=0.08):
     return frame[y1:y2, x1:x2]
 
 
+def score_tiger_visual_features(crop):
+    """Return a simple tiger-likeness score based on orange fur and dark stripes."""
+    if crop is None or crop.size == 0:
+        return 0.0
+
+    resized = cv2.resize(crop, (224, 224))
+    hsv = cv2.cvtColor(resized, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+
+    orange_mask = cv2.inRange(hsv, (5, 45, 45), (32, 255, 255))
+    dark_mask = cv2.inRange(hsv, (0, 0, 0), (180, 180, 95))
+    orange_ratio = float(np.mean(orange_mask > 0))
+    dark_ratio = float(np.mean(dark_mask > 0))
+
+    edges = cv2.Canny(gray, 60, 150)
+    stripe_mask = cv2.bitwise_and(edges, dark_mask)
+    stripe_ratio = float(np.mean(stripe_mask > 0))
+
+    contours, _ = cv2.findContours(dark_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    elongated_stripes = 0
+    for contour in contours:
+        x, y, w, h = cv2.boundingRect(contour)
+        area = cv2.contourArea(contour)
+        if area < 18:
+            continue
+        aspect_ratio = max(w, h) / max(1, min(w, h))
+        if aspect_ratio >= 2.2:
+            elongated_stripes += 1
+
+    stripe_count_score = min(1.0, elongated_stripes / 10)
+    orange_score = min(1.0, orange_ratio / 0.22)
+    dark_score = min(1.0, dark_ratio / 0.16)
+    edge_score = min(1.0, stripe_ratio / 0.035)
+
+    return (
+        0.40 * orange_score
+        + 0.25 * dark_score
+        + 0.20 * edge_score
+        + 0.15 * stripe_count_score
+    )
+
+
+def classify_detection_crop(crop, index):
+    """Run the project species classifier on an in-memory crop."""
+    suffix = f'_{index}.jpg'
+    temp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix='conservation_live_crop_',
+            suffix=suffix,
+            delete=False
+        ) as temp_file:
+            temp_name = temp_file.name
+
+        cv2.imwrite(temp_name, crop)
+        return analyze_image(temp_name)
+    finally:
+        if temp_name:
+            try:
+                os.remove(temp_name)
+            except OSError:
+                pass
+
+
+def build_refined_detection(detection, species, confidence, model_name, extra=None):
+    yolo_confidence = float(detection.get('confidence', 0))
+    refined = {
+        **detection,
+        'species': species,
+        'yolo_species': detection['species'],
+        'model': model_name,
+        'confidence': min(1.0, max(0.0, confidence)),
+        'yolo_confidence': yolo_confidence,
+    }
+    if extra:
+        refined.update(extra)
+    return refined
+
+
 def refine_detection_with_classifier(frame, detection, index):
     """Use the project classifier on each YOLO animal crop for custom labels."""
     if not ENABLE_SPECIES_REFINEMENT:
@@ -297,25 +424,60 @@ def refine_detection_with_classifier(frame, detection, index):
     if crop is None or crop.size == 0:
         return detection
 
-    crop_path = f'temp_yolo_crop_{index}.jpg'
-    cv2.imwrite(crop_path, crop)
     try:
-        crop_result = analyze_image(crop_path)
+        crop_result = classify_detection_crop(crop, index)
     except Exception:
-        return detection
-    finally:
-        try:
-            os.remove(crop_path)
-        except OSError:
-            pass
+        crop_result = {}
 
     crop_species = crop_result.get('species')
     crop_confidence = float(crop_result.get('confidence', 0))
+    probabilities = crop_result.get('probability_distribution') or {}
+    tiger_probability = float(probabilities.get('Tiger', 0))
+    tiger_visual_score = score_tiger_visual_features(crop)
+
+    if raw_label == 'cat':
+        tiger_confidence = max(crop_confidence if crop_species == 'Tiger' else 0, tiger_probability)
+        if (
+            tiger_confidence >= TIGER_CLASSIFIER_MIN_CONFIDENCE
+            and tiger_probability >= TIGER_VISUAL_MIN_PROBABILITY
+            and tiger_visual_score >= TIGER_VISUAL_MIN_SCORE
+        ):
+            combined_confidence = min(
+                1.0,
+                (0.65 * tiger_confidence)
+                + (0.20 * tiger_visual_score)
+                + (0.15 * float(detection.get('confidence', 0)))
+            )
+            return build_refined_detection(
+                detection,
+                'Tiger',
+                combined_confidence,
+                'YOLOv8 + tiger species refinement',
+                {
+                    'classifier_species': crop_species,
+                    'classifier_confidence': crop_confidence,
+                    'tiger_probability': tiger_probability,
+                    'tiger_visual_score': tiger_visual_score,
+                }
+            )
+
     if crop_species not in CUSTOM_SPECIES_LABELS or crop_species == 'Animal':
         return {
             **detection,
             'classifier_species': crop_species,
             'classifier_confidence': crop_confidence,
+            'tiger_probability': tiger_probability,
+            'tiger_visual_score': tiger_visual_score,
+        }
+
+    if not is_species_refinement_compatible(raw_label, crop_species):
+        return {
+            **detection,
+            'classifier_species': crop_species,
+            'classifier_confidence': crop_confidence,
+            'tiger_probability': tiger_probability,
+            'tiger_visual_score': tiger_visual_score,
+            'refinement_rejected': 'Classifier species is not compatible with YOLO object class',
         }
 
     if crop_confidence < CUSTOM_SPECIES_CONFIDENCE_THRESHOLD:
@@ -323,18 +485,70 @@ def refine_detection_with_classifier(frame, detection, index):
             **detection,
             'classifier_species': crop_species,
             'classifier_confidence': crop_confidence,
+            'tiger_probability': tiger_probability,
+            'tiger_visual_score': tiger_visual_score,
         }
 
-    refined = {
-        **detection,
-        'species': crop_species,
-        'classifier_species': crop_species,
-        'classifier_confidence': crop_confidence,
-        'yolo_species': detection['species'],
-        'model': 'YOLOv8 + project species classifier'
-    }
-    refined['confidence'] = min(1.0, max(detection['confidence'], crop_confidence))
-    return refined
+    combined_confidence = min(
+        1.0,
+        (0.70 * crop_confidence) + (0.30 * float(detection.get('confidence', 0)))
+    )
+    return build_refined_detection(
+        detection,
+        crop_species,
+        combined_confidence,
+        'YOLOv8 + project species classifier',
+        {
+            'classifier_species': crop_species,
+            'classifier_confidence': crop_confidence,
+            'tiger_probability': tiger_probability,
+            'tiger_visual_score': tiger_visual_score,
+        }
+    )
+
+
+def stabilize_live_detections(detections):
+    """Use a short history to avoid changing the displayed species on one noisy frame."""
+    global RECENT_TOP_DETECTIONS
+
+    if not detections:
+        RECENT_TOP_DETECTIONS.clear()
+        return detections, None
+
+    detections = sorted(
+        detections,
+        key=lambda item: float(item.get('confidence', 0)),
+        reverse=True
+    )
+    current_top = detections[0]
+    RECENT_TOP_DETECTIONS.append({
+        'species': current_top.get('species'),
+        'confidence': float(current_top.get('confidence', 0)),
+    })
+
+    species_scores = {}
+    for item in RECENT_TOP_DETECTIONS:
+        species = item.get('species')
+        if not species:
+            continue
+        species_scores[species] = species_scores.get(species, 0.0) + item.get('confidence', 0.0)
+
+    if not species_scores:
+        return detections, current_top
+
+    stable_species, stable_score = max(species_scores.items(), key=lambda item: item[1])
+    if stable_species != current_top.get('species') and stable_score >= TEMPORAL_MIN_SCORE:
+        for detection in detections:
+            if detection.get('species') == stable_species:
+                detection['stability_score'] = round(stable_score, 3)
+                detection['stabilized'] = True
+                detections.remove(detection)
+                detections.insert(0, detection)
+                return detections, detection
+
+    current_top['stability_score'] = round(species_scores.get(current_top.get('species'), 0.0), 3)
+    current_top['stabilized'] = current_top['stability_score'] >= TEMPORAL_MIN_SCORE
+    return detections, current_top
 
 
 def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
@@ -362,14 +576,17 @@ def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
                     'distance_quality': distance_info['quality'],
                     'distance_method': distance_info['method'],
                 }
-                enriched_detections.append(enriched)
+                enriched_detections.append(enrich_detection_with_species_details(enriched))
 
-            top_detection = enriched_detections[0]
+            enriched_detections, top_detection = stabilize_live_detections(enriched_detections)
             proximity_alert = build_human_animal_alert(frame, enriched_detections)
             result = {
                 'species': top_detection['species'],
                 'confidence': top_detection['confidence'],
-                'conservation_status': 'Detected',
+                'scientific_name': top_detection.get('scientific_name'),
+                'conservation_status': top_detection.get('conservation_status', 'Unknown'),
+                'endangered': top_detection.get('endangered', False),
+                'species_details_url': top_detection.get('species_details_url'),
                 'bbox': top_detection['bbox'],
                 'distance_info': {
                     'value_m': top_detection['distance_m'],
@@ -387,7 +604,10 @@ def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
             LATEST_DETECTION = {
                 'species': top_detection['species'],
                 'confidence': top_detection['confidence'],
-                'conservation_status': 'Detected',
+                'scientific_name': top_detection.get('scientific_name'),
+                'conservation_status': top_detection.get('conservation_status', 'Unknown'),
+                'endangered': top_detection.get('endangered', False),
+                'species_details_url': top_detection.get('species_details_url'),
                 'distance': top_detection['distance'],
                 'distance_m': top_detection['distance_m'],
                 'distance_accuracy_percent': top_detection['distance_accuracy_percent'],
@@ -401,6 +621,7 @@ def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
 
             return result, top_detection['distance']
 
+        RECENT_TOP_DETECTIONS.clear()
         LATEST_DETECTION = {
             'species': None,
             'confidence': 0,
@@ -438,6 +659,8 @@ def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
     bbox = result.get('bbox')
     confidence = float(result.get('confidence', 0))
     species = result.get('species', 'Unknown')
+    species_info = utils.get_species_info(species)
+    species = species_info.get('name', species)
     if not bbox:
         bbox = estimate_subject_bbox(frame)
     distance_info = estimate_distance_from_bbox(frame, bbox, species, confidence)
@@ -446,7 +669,10 @@ def analyze_frame(frame, temp_path='temp_live_frame.jpg'):
     LATEST_DETECTION = {
         'species': species,
         'confidence': confidence,
-        'conservation_status': result.get('conservation_status', 'Unknown'),
+        'scientific_name': species_info.get('scientific_name', 'Unknown'),
+        'conservation_status': species_info.get('conservation_status', result.get('conservation_status', 'Unknown')),
+        'endangered': utils.is_endangered_status(species_info.get('conservation_status')),
+        'species_details_url': f"/species/{species}",
         'distance': distance,
         'distance_m': distance_info['value_m'],
         'distance_accuracy_percent': distance_info['accuracy_percent'],
@@ -489,6 +715,67 @@ def create_camera_capture(camera_index=CAMERA_INDEX):
     return cap
 
 
+def normalize_camera_index(camera_index=CAMERA_INDEX):
+    """Return a safe integer OpenCV camera index."""
+    try:
+        parsed_index = int(camera_index)
+    except (TypeError, ValueError):
+        return CAMERA_INDEX
+
+    if parsed_index < 0 or parsed_index > MAX_CAMERA_INDEX:
+        return CAMERA_INDEX
+    return parsed_index
+
+
+def get_camera_label(camera_index):
+    """Provide friendly labels for common local camera indexes."""
+    if camera_index == 0:
+        return "Laptop Camera"
+    if camera_index == 1:
+        return "Web Camera"
+    return f"Camera {camera_index}"
+
+
+def get_available_cameras(max_camera_index=MAX_CAMERA_INDEX, probe=False):
+    """Return camera choices quickly, with optional slower hardware probing."""
+    if not probe:
+        return [
+            {
+                "index": camera_index,
+                "label": get_camera_label(camera_index),
+                "default": camera_index == CAMERA_INDEX,
+            }
+            for camera_index in range(DEFAULT_CAMERA_OPTION_COUNT)
+        ]
+
+    available_cameras = []
+
+    for camera_index in range(max_camera_index + 1):
+        cap = create_camera_capture(camera_index)
+        try:
+            if not cap.isOpened():
+                continue
+
+            ret, _ = cap.read()
+            if ret:
+                available_cameras.append({
+                    "index": camera_index,
+                    "label": get_camera_label(camera_index),
+                    "default": camera_index == CAMERA_INDEX,
+                })
+        finally:
+            cap.release()
+
+    if not available_cameras:
+        available_cameras.append({
+            "index": CAMERA_INDEX,
+            "label": get_camera_label(CAMERA_INDEX),
+            "default": True,
+        })
+
+    return available_cameras
+
+
 def get_latest_detection():
     """Return the most recent live camera classification."""
     return LATEST_DETECTION
@@ -497,9 +784,14 @@ def get_latest_detection():
 def draw_detection_overlay(frame, result, distance, confidence_threshold=CONFIDENCE_THRESHOLD):
     """Draw the latest classification result on a frame."""
     if not result:
+        message = (
+            "Loading detection model..."
+            if USE_OBJECT_DETECTOR and yolo_live_detector.is_loading()
+            else "Scanning for animals or humans..."
+        )
         cv2.putText(
             frame,
-            "Waiting for detection...",
+            message,
             (20, 40),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.9,
@@ -551,14 +843,20 @@ def draw_detection_overlay(frame, result, distance, confidence_threshold=CONFIDE
         for index, detection in enumerate(detections, start=1):
             x1, y1, x2, y2 = detection['bbox']
             confidence = detection.get('confidence', 0)
+            status = detection.get('conservation_status')
+            status_suffix = f" [{status}]" if detection.get('endangered') and status else ""
             label = (
                 f"{index}. {detection['species']} {confidence * 100:.1f}% "
                 f"{detection.get('distance', 'Unknown')}m "
                 f"{detection.get('distance_accuracy_percent', 0)}%"
+                f"{status_suffix}"
             )
             if detection.get('yolo_species'):
                 label = f"{label} refined from {detection['yolo_species']}"
-            color = (0, 255, 0) if confidence >= OBJECT_DETECTION_CONFIDENCE_THRESHOLD else (0, 165, 255)
+            if detection.get('endangered'):
+                color = (0, 0, 255)
+            else:
+                color = (0, 255, 0) if confidence >= OBJECT_DETECTION_CONFIDENCE_THRESHOLD else (0, 165, 255)
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
             cv2.putText(
                 frame,
@@ -573,10 +871,11 @@ def draw_detection_overlay(frame, result, distance, confidence_threshold=CONFIDE
 
     species = result.get('species', 'Unknown')
     confidence = result.get('confidence', 0)
+    conservation_status = result.get('conservation_status', 'Unknown')
     bbox = result.get('bbox')
     distance_info = result.get('distance_info', {})
-    color = (0, 255, 0) if confidence >= confidence_threshold else (0, 165, 255)
-    status = "DETECTED" if confidence >= confidence_threshold else "LOW CONFIDENCE"
+    color = (0, 0, 255) if result.get('endangered') else (0, 255, 0) if confidence >= confidence_threshold else (0, 165, 255)
+    status = "ENDANGERED DETECTED" if result.get('endangered') else "DETECTED" if confidence >= confidence_threshold else "LOW CONFIDENCE"
 
     cv2.putText(frame, status, (20, 36), cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
     cv2.putText(
@@ -590,8 +889,17 @@ def draw_detection_overlay(frame, result, distance, confidence_threshold=CONFIDE
     )
     cv2.putText(
         frame,
-        f"Distance: {distance}m ({distance_info.get('quality', 'Approx')})",
+        f"Status: {conservation_status}",
         (20, 108),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.7,
+        color,
+        2
+    )
+    cv2.putText(
+        frame,
+        f"Distance: {distance}m ({distance_info.get('quality', 'Approx')})",
+        (20, 144),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.7,
         color,
@@ -620,6 +928,8 @@ def generate_camera_frames(
     temp_path='temp_web_live_frame.jpg'
 ):
     """Yield annotated JPEG frames for Flask's multipart video response."""
+    camera_index = normalize_camera_index(camera_index)
+
     if not USE_OBJECT_DETECTOR and USE_IMAGE_CLASSIFIER_FALLBACK and not initialize_detector():
         raise RuntimeError("Could not initialize image detector. Please ensure models are trained.")
 
@@ -641,7 +951,11 @@ def generate_camera_frames(
                 break
 
             frame_count += 1
-            if frame_count > 3 and frame_count % frame_skip == 0:
+            should_analyze = (
+                frame_count == FIRST_DETECTION_FRAME
+                or frame_count % frame_skip == 0
+            )
+            if should_analyze:
                 latest_result, latest_distance = analyze_frame(frame, temp_path=temp_path)
 
             draw_detection_overlay(frame, latest_result, latest_distance, confidence_threshold)
@@ -678,40 +992,41 @@ def main():
     )
     frame_count = 0
     processed_count = 0
+    latest_result = None
+    latest_distance = 'Unknown'
     while True:
         ret, frame = cap.read()
         if not ret:
             print("Failed to grab frame.", flush=True)
             break
         frame_count += 1
-        if frame_count % FRAME_SKIP != 0:
+        should_analyze = (
+            frame_count == FIRST_DETECTION_FRAME
+            or frame_count % FRAME_SKIP == 0
+        )
+        if should_analyze:
+            latest_result, latest_distance = analyze_frame(frame)
+            processed_count += 1
+
+        if not latest_result:
+            draw_detection_overlay(frame, latest_result, latest_distance)
             cv2.imshow('Live Detection', frame)
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
             continue
 
-        # Save frame to temp file or pass directly if supported
-        result, distance = analyze_frame(frame)
-        processed_count += 1
-        if not result:
-            draw_detection_overlay(frame, result, distance)
-            cv2.imshow('Live Detection', frame)
-            if cv2.waitKey(1) & 0xFF == ord('q'):
-                break
-            continue
-
-        species = result.get('species')
-        confidence = result.get('confidence', 0)
+        species = latest_result.get('species')
+        confidence = latest_result.get('confidence', 0)
 
         status = "DETECTED" if confidence >= CONFIDENCE_THRESHOLD else "below threshold"
-        if PRINT_EVERY_FRAME or confidence >= CONFIDENCE_THRESHOLD:
+        if should_analyze and (PRINT_EVERY_FRAME or confidence >= CONFIDENCE_THRESHOLD):
             print(
                 f"Frame {processed_count}: {status} | {species} | "
-                f"Confidence: {confidence*100:.1f}% | Distance: {distance}m",
+                f"Confidence: {confidence*100:.1f}% | Distance: {latest_distance}m",
                 flush=True
             )
 
-        draw_detection_overlay(frame, result, distance)
+        draw_detection_overlay(frame, latest_result, latest_distance)
         cv2.imshow('Live Detection', frame)
 
         if cv2.waitKey(1) & 0xFF == ord('q'):

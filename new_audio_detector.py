@@ -3,26 +3,67 @@ import logging
 import pickle
 import numpy as np
 import librosa
+import scipy.signal
+import utils
 
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+logging.getLogger("numba").setLevel(logging.WARNING)
 
 # Constants
 MODEL_DIR = "models"
 AUDIO_MODEL_PATH = os.path.join(MODEL_DIR, "audio_classifier_model.pkl")
 AUDIO_LABEL_ENCODER_PATH = os.path.join(MODEL_DIR, "audio_label_encoder.pkl")
 SR = 22050  # Sample rate
-MAX_LENGTH = 3  # Max audio length in seconds to analyze (to match training script)
+MAX_LENGTH = 5  # Max audio length in seconds to analyze (must match training script)
 
 # Global variables
 audio_model = None
 audio_label_encoder = None
 
+CONSERVATION_STATUS_BY_LABEL = {
+    "Vaquita": "Critically Endangered",
+    "AmurLeopard": "Critically Endangered",
+    "JavanRhino": "Critically Endangered",
+    "NorthernWhiteRhino": "Critically Endangered",
+    "SumatranOrangutan": "Critically Endangered",
+    "DomesticCat": "Least Concern",
+    "GrayWolf": "Least Concern",
+    "Animal": "Not Evaluated",
+    "OtherAnimal": "Not Evaluated",
+}
+
+
+def _patch_scipy_for_librosa():
+    """Keep Librosa 0.10 beat tracking working with SciPy versions without signal.hann."""
+    if not hasattr(scipy.signal, "hann") and hasattr(scipy.signal, "windows"):
+        scipy.signal.hann = scipy.signal.windows.hann
+
+
+def _species_result(label, confidence, probability_distribution):
+    display_name = utils.normalize_species_name(label) or utils.display_species_name(label)
+    species_details = utils.get_species_info(display_name)
+    conservation_status = species_details.get(
+        "conservation_status",
+        CONSERVATION_STATUS_BY_LABEL.get(label, "Unknown")
+    )
+
+    return {
+        'species': display_name,
+        'model_label': label,
+        'confidence': float(confidence),
+        'endangered': utils.is_endangered_status(conservation_status),
+        'conservation_status': conservation_status,
+        'probability_distribution': probability_distribution
+    }
+
 def extract_audio_features(audio_path):
     """Extract audio features using librosa - must match training feature extraction exactly"""
     try:
+        _patch_scipy_for_librosa()
+
         # Load audio file - limit to first MAX_LENGTH seconds
         y, sr = librosa.load(audio_path, sr=SR, duration=MAX_LENGTH)
         
@@ -132,27 +173,7 @@ def analyze_audio(audio_path):
         class_names = audio_label_encoder.classes_
         probability_distribution = {str(name): float(prob) for name, prob in zip(class_names, probabilities)}
         
-        # Conservation statuses mapping
-        conservation_statuses = {
-            "Vaquita": "Critically Endangered",
-            "AmurLeopard": "Critically Endangered",
-            "JavanRhino": "Critically Endangered",
-            "NorthernWhiteRhino": "Critically Endangered",
-            "SumatranOrangutan": "Critically Endangered",
-            "DomesticCat": "Least Concern",
-            "GrayWolf": "Least Concern",
-            "Animal": "Not Evaluated",
-            "OtherAnimal": "Not Evaluated"
-        }
-        
-        # Format the result
-        result = {
-            'species': species,
-            'confidence': float(confidence),
-            'endangered': species not in ["DomesticCat", "GrayWolf", "Animal", "OtherAnimal"],
-            'conservation_status': conservation_statuses.get(species, "Unknown"),
-            'probability_distribution': probability_distribution
-        }
+        result = _species_result(species, confidence, probability_distribution)
         
         # Additional filename-based heuristics
         filename = os.path.basename(audio_path).lower()
@@ -160,10 +181,8 @@ def analyze_audio(audio_path):
         # Check for Amur Leopard in the filename (our priority)
         if ("amur" in filename or "leopard" in filename):
             # Ensure we identify Amur Leopard audio files correctly
-            result['species'] = "AmurLeopard"
+            result = _species_result("AmurLeopard", max(confidence, 0.85), probability_distribution)
             result['confidence'] = max(confidence, 0.85)  # High confidence for named files
-            result['endangered'] = True
-            result['conservation_status'] = "Critically Endangered"
             
         # Other filename checks
         elif (("wolf" in filename or "howl" in filename) and 
@@ -171,20 +190,16 @@ def analyze_audio(audio_path):
             probability_distribution.get("GrayWolf", 0) > 0.15):
             
             # Override with wolf if filename strongly suggests it
-            result['species'] = "GrayWolf"
+            result = _species_result("GrayWolf", max(confidence, 0.7), probability_distribution)
             result['confidence'] = max(confidence, 0.7)  # Boost confidence
-            result['endangered'] = False
-            result['conservation_status'] = "Least Concern"
         
         elif (("vaquita" in filename or "porpoise" in filename or "marine" in filename) and
              species != "Vaquita" and
              probability_distribution.get("Vaquita", 0) > 0.15):
             
             # Override with vaquita if filename strongly suggests it
-            result['species'] = "Vaquita"
+            result = _species_result("Vaquita", max(confidence, 0.7), probability_distribution)
             result['confidence'] = max(confidence, 0.7)  # Boost confidence
-            result['endangered'] = True
-            result['conservation_status'] = "Critically Endangered"
             
         return result
     

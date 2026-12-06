@@ -28,7 +28,10 @@ app.secret_key = os.environ.get("SESSION_SECRET", "default-secret-key-for-develo
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # needed for url_for to generate with https
 
 # Configure the database, relative to the app instance folder
-database_url = os.environ.get("DATABASE_URL")
+database_url = os.environ.get(
+    "DATABASE_URL",
+    "sqlite:///conservation.db"
+)
 logger.info(f"Using database URL: {database_url}")
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
@@ -42,7 +45,7 @@ if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max upload size
-ALLOWED_AUDIO_EXTENSIONS = {'wav', 'mp3', 'ogg'}
+ALLOWED_AUDIO_EXTENSIONS = {'wav', 'mp3', 'ogg', 'flac', 'm4a'}
 ALLOWED_IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png'}
 
 # Initialize the app with the extension
@@ -66,23 +69,36 @@ def detection_history():
 
 @app.route('/live_camera')
 def live_camera():
+    camera_options = live_camera_detection.get_available_cameras()
     return render_template(
         'live_camera.html',
         confidence_threshold=live_camera_detection.CONFIDENCE_THRESHOLD,
         frame_skip=live_camera_detection.FRAME_SKIP,
-        alert_distance_m=live_camera_detection.HUMAN_ANIMAL_ALERT_DISTANCE_METERS
+        alert_distance_m=live_camera_detection.HUMAN_ANIMAL_ALERT_DISTANCE_METERS,
+        live_detectable_species=utils.get_live_detectable_endangered_species(),
+        camera_options=camera_options,
+        selected_camera_index=camera_options[0]['index']
     )
 
 @app.route('/live_camera_feed')
 def live_camera_feed():
+    camera_index = live_camera_detection.normalize_camera_index(request.args.get('camera', live_camera_detection.CAMERA_INDEX))
     try:
         return Response(
-            live_camera_detection.generate_camera_frames(),
+            live_camera_detection.generate_camera_frames(camera_index=camera_index),
             mimetype='multipart/x-mixed-replace; boundary=frame'
         )
     except RuntimeError as e:
         logger.error(f"Error starting live camera feed: {str(e)}")
         return str(e), 503
+
+@app.route('/live_camera_sources')
+def live_camera_sources():
+    probe = request.args.get('probe') == '1'
+    return jsonify({
+        'cameras': live_camera_detection.get_available_cameras(probe=probe),
+        'probe': probe
+    })
 
 @app.route('/live_camera_status')
 def live_camera_status():
@@ -91,7 +107,10 @@ def live_camera_status():
         'detected': False,
         'species': None,
         'confidence': 0,
+        'scientific_name': None,
         'conservation_status': None,
+        'endangered': False,
+        'species_details_url': None,
         'distance': None,
         'distance_m': None,
         'distance_accuracy_percent': 0,
@@ -202,6 +221,7 @@ def upload_audio():
             # Convert NumPy values to Python native types for JSON serialization
             detection_result = {
                 'species': species_info['species'],
+                'model_label': species_info.get('model_label', species_info['species']),
                 'confidence': float(species_info['confidence']),
                 'endangered': bool(species_info['endangered']),
                 'conservation_status': species_info['conservation_status'],
