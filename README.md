@@ -1,4 +1,4 @@
-p# Endangered Species Conservation Technology Platform
+Endangered Species Conservation Technology Platform
 
 This sophisticated conservation technology platform leverages machine learning to detect, track, and engage users in protecting endangered wildlife through innovative audio and visual analysis technologies.
 
